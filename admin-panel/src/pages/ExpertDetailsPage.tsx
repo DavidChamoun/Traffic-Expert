@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   RotateCcw,
   XCircle,
+  Trash2,
   FileBadge,
   Phone,
   Mail,
@@ -25,7 +26,8 @@ import {
   getExpertByLicense,
   suspendExpertAction,
   reactivateExpertAction,
-  revokeExpertAction
+  revokeExpertAction,
+  deleteExpertAction
 } from '../services/expertService';
 import { getExpertActivityLogs } from '../services/activityService';
 import { ExpertWithAccount, ActivityLogEntry } from '../types';
@@ -87,6 +89,11 @@ export const ExpertDetailsPage: React.FC = () => {
     } else if (modalConfig.type === 'revoke') {
       await revokeExpertAction(expert.licenseNumber, reason);
       toast.success(`Expert ${expert.fullName} authorization revoked.`);
+    } else if (modalConfig.type === 'danger') {
+      await deleteExpertAction(expert.licenseNumber, reason);
+      toast.success(`Expert ${expert.fullName} deleted.`);
+      navigate('/experts');
+      return;
     }
 
     loadData();
@@ -194,6 +201,22 @@ export const ExpertDetailsPage: React.FC = () => {
               Revoke
             </button>
           )}
+
+          <button
+            onClick={() =>
+              setModalConfig({
+                isOpen: true,
+                type: 'danger',
+                title: 'Delete Expert Permanently',
+                message: `Permanently delete ${expert.fullName} from the syndicate registry and remove any linked mobile account. This action cannot be undone.`,
+                confirmLabel: 'Delete Expert',
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 border border-rose-600 rounded-lg hover:bg-rose-700 transition shadow-2xs"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Delete
+          </button>
         </div>
       </div>
 

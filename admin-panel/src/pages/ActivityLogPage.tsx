@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Edit,
   UserPlus,
+  Trash2,
   Loader2
 } from 'lucide-react';
 import { getRecentActivityLogs } from '../services/activityService';
@@ -97,6 +98,13 @@ export const ActivityLogPage: React.FC = () => {
             Revocation
           </span>
         );
+      case 'expert_deleted':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+            <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+            Expert Deleted
+          </span>
+        );
       case 'admin_granted':
       case 'initial_admin_created':
         return (
@@ -164,6 +172,7 @@ export const ActivityLogPage: React.FC = () => {
             <option value="expert_suspended">Expert Suspended</option>
             <option value="expert_reactivated">Expert Reactivated</option>
             <option value="expert_revoked">Expert Revoked</option>
+            <option value="expert_deleted">Expert Deleted</option>
             <option value="admin_granted">Admin Provisioning</option>
           </select>
         </div>

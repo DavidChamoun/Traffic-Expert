@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertTriangle, AlertOctagon, RefreshCw, X, Loader2 } from 'lucide-react';
+import { AlertTriangle, AlertOctagon, RefreshCw, Trash2, X, Loader2 } from 'lucide-react';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -70,6 +70,12 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             <RefreshCw className="w-6 h-6" />
           </div>
         );
+      case 'danger':
+        return (
+          <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+            <Trash2 className="w-6 h-6" />
+          </div>
+        );
       default:
         return (
           <div className="w-12 h-12 rounded-full bg-blue-100 text-primary-500 flex items-center justify-center">
@@ -82,6 +88,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
   const getConfirmButtonClasses = () => {
     switch (type) {
       case 'revoke':
+      case 'danger':
         return 'bg-rose-600 hover:bg-rose-700 text-white';
       case 'suspend':
         return 'bg-amber-600 hover:bg-amber-700 text-white';
@@ -124,7 +131,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           </div>
         )}
 
-        {(type === 'suspend' || type === 'revoke' || requireReason) && (
+        {(type === 'suspend' || type === 'revoke' || type === 'danger' || requireReason) && (
           <div className="mb-4">
             <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
               Official Justification / Reason {requireReason && <span className="text-rose-500">*</span>}

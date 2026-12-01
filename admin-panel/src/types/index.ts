@@ -51,6 +51,7 @@ export type ActivityAction =
   | 'expert_suspended'
   | 'expert_reactivated'
   | 'expert_revoked'
+  | 'expert_deleted'
   | 'admin_granted'
   | 'initial_admin_created';
 

@@ -379,3 +379,70 @@ export const revokeExpert = functions.https.onCall(async (request) => {
     message: `Expert ${licenseNumber} authorization has been permanently revoked.`,
   };
 });
+
+/**
+ * deleteExpert — Permanently delete an expert record and its linked mobile account.
+ *
+ * @param data.licenseNumber - License number of the expert to delete
+ * @param data.reason - Optional reason for deletion
+ */
+export const deleteExpert = functions.https.onCall(async (request) => {
+  if (!request.auth?.token?.admin) {
+    throw new functions.https.HttpsError(
+      "permission-denied",
+      "Only administrators can delete experts."
+    );
+  }
+
+  const { licenseNumber, reason } = request.data || {};
+  if (!licenseNumber) {
+    throw new functions.https.HttpsError(
+      "invalid-argument",
+      "License number is required."
+    );
+  }
+
+  const verifiedRef = db.collection("verifiedExperts").doc(licenseNumber);
+  const verifiedSnap = await verifiedRef.get();
+
+  if (!verifiedSnap.exists) {
+    throw new functions.https.HttpsError("not-found", "Expert not found.");
+  }
+
+  const expertName = verifiedSnap.data()?.fullName || "unknown";
+  const batch = db.batch();
+
+  batch.delete(verifiedRef);
+
+  const expertSnap = await db.collection("experts")
+    .where("verifiedRef", "==", verifiedRef)
+    .get();
+
+  for (const accDoc of expertSnap.docs) {
+    batch.delete(accDoc.ref);
+    const expertData = accDoc.data();
+    if (expertData.authUid) {
+      try {
+        await auth.deleteUser(expertData.authUid);
+      } catch (e) {
+        console.warn("Could not delete auth user for", expertData.authUid, e);
+      }
+    }
+  }
+
+  await batch.commit();
+
+  await db.collection("adminActivityLog").add({
+    action: "expert_deleted",
+    adminId: request.auth.uid,
+    adminEmail: request.auth.token.email || "unknown",
+    expertLicense: licenseNumber,
+    expertName,
+    reason: reason || null,
+    timestamp: admin.firestore.FieldValue.serverTimestamp(),
+  });
+
+  return {
+    message: `Expert ${licenseNumber} has been permanently deleted.`,
+  };
+});

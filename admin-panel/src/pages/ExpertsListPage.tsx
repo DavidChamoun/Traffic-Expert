@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   RotateCcw,
   XCircle,
+  Trash2,
   Loader2,
   ChevronLeft,
   ChevronRight,
@@ -21,7 +22,8 @@ import {
   getAllExperts,
   suspendExpertAction,
   reactivateExpertAction,
-  revokeExpertAction
+  revokeExpertAction,
+  deleteExpertAction
 } from '../services/expertService';
 import { ExpertWithAccount, AuthorizationStatus } from '../types';
 import toast from 'react-hot-toast';
@@ -161,6 +163,17 @@ export const ExpertsListPage: React.FC = () => {
     });
   };
 
+  const openDeleteModal = (expert: ExpertWithAccount) => {
+    setModalConfig({
+      isOpen: true,
+      type: 'danger',
+      title: 'Delete Expert Permanently',
+      message: `Permanently delete ${expert.fullName} from the syndicate registry and remove any linked mobile account. This action cannot be undone.`,
+      confirmLabel: 'Delete Expert',
+      expert,
+    });
+  };
+
   const handleConfirmAction = async (reason?: string) => {
     const expert = modalConfig.expert;
     if (!expert) return;
@@ -174,6 +187,9 @@ export const ExpertsListPage: React.FC = () => {
     } else if (modalConfig.type === 'revoke') {
       await revokeExpertAction(expert.licenseNumber, reason);
       toast.success(`Expert ${expert.fullName} authorization revoked.`);
+    } else if (modalConfig.type === 'danger') {
+      await deleteExpertAction(expert.licenseNumber, reason);
+      toast.success(`Expert ${expert.fullName} deleted.`);
     }
 
     loadExperts();
@@ -426,6 +442,15 @@ export const ExpertsListPage: React.FC = () => {
                                 <XCircle className="w-4 h-4" />
                               </button>
                             )}
+
+                            {/* Delete action */}
+                            <button
+                              onClick={() => openDeleteModal(expert)}
+                              className="p-1.5 rounded-md text-gray-500 hover:text-rose-700 hover:bg-rose-50 transition"
+                              title="Delete Expert Permanently"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
                         </td>
                       </tr>

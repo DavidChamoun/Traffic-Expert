@@ -441,6 +441,41 @@ export async function revokeExpertAction(licenseNumber: string, reason?: string)
 }
 
 /**
+ * Permanently delete an expert from verifiedExperts and remove any linked mobile account.
+ */
+export async function deleteExpertAction(licenseNumber: string, reason?: string): Promise<void> {
+  try {
+    const deleteFn = httpsCallable(functions, 'deleteExpert');
+    await deleteFn({ licenseNumber, reason });
+  } catch (fnError) {
+    console.warn('Cloud Function unavailable, executing client Firestore fallback for deleteExpert:', fnError);
+
+    const verifiedRef = doc(db, VERIFIED_COLLECTION, licenseNumber);
+    const verifiedSnap = await getDoc(verifiedRef);
+    if (!verifiedSnap.exists()) throw new Error('Expert not found.');
+
+    const expertName = verifiedSnap.data()?.fullName;
+    const batch = writeBatch(db);
+
+    batch.delete(verifiedRef);
+
+    const accountsQuery = query(collection(db, EXPERTS_COLLECTION), where('verifiedRef', '==', verifiedRef));
+    const accountsSnap = await getDocs(accountsQuery);
+    accountsSnap.forEach((accDoc) => {
+      batch.delete(accDoc.ref);
+    });
+
+    await batch.commit();
+
+    await logAdminActivity('expert_deleted', {
+      expertLicense: licenseNumber,
+      expertName,
+      reason,
+    });
+  }
+}
+
+/**
  * Compute real-time dashboard statistics from actual Firestore documents.
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
