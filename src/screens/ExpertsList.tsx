@@ -84,69 +84,92 @@ const ExpertsList: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
+    let verifiedLoaded = false;
+    let expertsLoaded = false;
 
-    const loadExperts = async () => {
-      try {
-        setLoading(true);
+    const verifiedMap = new Map<string, any>();
+    const expertsMap = new Map<string, { id: string; data: any }>();
 
-        const verifiedSnap = await firestore()
-          .collection('verifiedExperts')
-          .where('isRegistered', '==', true)
-          .get();
+    const syncExperts = () => {
+      if (!isMounted || !verifiedLoaded || !expertsLoaded) return;
 
-        // Concurrently fetch matching expert accounts
-        const resolved = await Promise.all(
-          verifiedSnap.docs.map(async (verifiedDoc) => {
-            try {
-              const verifiedData = verifiedDoc.data();
-              // Syndicate authorization enforcement: omit suspended or revoked experts
-              if (verifiedData.authorizationStatus === 'suspended' || verifiedData.authorizationStatus === 'revoked') {
-                return null;
-              }
+      const results: Expert[] = [];
+      verifiedMap.forEach((verifiedData, licenseId) => {
+        const expertEntry = expertsMap.get(licenseId);
+        if (!expertEntry) return;
 
-              const expertSnap = await firestore()
-                .collection('experts')
-                .where('verifiedRef', '==', verifiedDoc.ref)
-                .limit(1)
-                .get();
-
-              if (expertSnap.empty) return null;
-
-              const expertData = expertSnap.docs[0].data();
-
-              return {
-                id: expertSnap.docs[0].id,
-                fullName: verifiedData.fullName,
-                licenseId: verifiedDoc.id,
-                phoneNumber: verifiedData.phoneNumber,
-                isAvailable: expertData.isAvailable ?? false,
-              } as Expert;
-            } catch {
-              return null;
-            }
-          })
-        );
-
-        if (isMounted) {
-          const results = resolved.filter((item): item is Expert => item !== null);
-          setExperts(results);
+        const authStatus =
+          verifiedData.authorizationStatus || expertEntry.data.authorizationStatus;
+        // Syndicate authorization enforcement: omit suspended or revoked experts live
+        if (authStatus === 'suspended' || authStatus === 'revoked') {
+          return;
         }
-      } catch (e) {
-        if (isMounted) {
-          setError('Failed to load experts');
-        }
-        console.error('Failed to load experts', e);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
+
+        results.push({
+          id: expertEntry.id,
+          fullName: verifiedData.fullName,
+          licenseId,
+          phoneNumber: verifiedData.phoneNumber,
+          isAvailable: expertEntry.data.isAvailable ?? false,
+        });
+      });
+
+      setExperts(results);
+      setError('');
+      setLoading(false);
     };
 
-    loadExperts();
+    setLoading(true);
+
+    const unsubscribeVerified = firestore()
+      .collection('verifiedExperts')
+      .where('isRegistered', '==', true)
+      .onSnapshot(
+        (snapshot) => {
+          verifiedMap.clear();
+          snapshot.docs.forEach((doc) => {
+            verifiedMap.set(doc.id, doc.data());
+          });
+          verifiedLoaded = true;
+          syncExperts();
+        },
+        (e) => {
+          console.error('Failed to listen to verifiedExperts', e);
+          if (isMounted) {
+            setError('Failed to load experts');
+            setLoading(false);
+          }
+        }
+      );
+
+    const unsubscribeExperts = firestore()
+      .collection('experts')
+      .onSnapshot(
+        (snapshot) => {
+          expertsMap.clear();
+          snapshot.docs.forEach((doc) => {
+            const data = doc.data();
+            const verifiedId = data?.verifiedRef?.id;
+            if (verifiedId) {
+              expertsMap.set(verifiedId, { id: doc.id, data });
+            }
+          });
+          expertsLoaded = true;
+          syncExperts();
+        },
+        (e) => {
+          console.error('Failed to listen to experts', e);
+          if (isMounted) {
+            setError('Failed to load experts');
+            setLoading(false);
+          }
+        }
+      );
 
     return () => {
       isMounted = false;
+      unsubscribeVerified();
+      unsubscribeExperts();
     };
   }, []);
 

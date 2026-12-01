@@ -19,6 +19,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getExpertSession } from '../session/session.tsx';
 import firestore from '@react-native-firebase/firestore';
 import { ToastAndroid } from 'react-native';
+import { verifyPassword, hashPassword } from '../utils/security';
 
 const { width, height } = Dimensions.get('window');
 
@@ -129,6 +130,23 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ navigation }) => {
     const [expertInfo, setExpertInfo] = useState<ExpertProfileData | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string>('');
+    const [isCurrentValid, setIsCurrentValid] = useState<boolean>(false);
+
+    useEffect(() => {
+        let isMounted = true;
+        if (!currentPassword || !expertInfo?.password) {
+            setIsCurrentValid(false);
+            return;
+        }
+
+        verifyPassword(currentPassword, expertInfo.password).then(valid => {
+            if (isMounted) setIsCurrentValid(valid);
+        });
+
+        return () => {
+            isMounted = false;
+        };
+    }, [currentPassword, expertInfo?.password]);
 
     useEffect(() => {
         let isMounted = true;
@@ -168,13 +186,14 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ navigation }) => {
         };
     }, []);
 
-    const validatePasswords = (): boolean => {
+    const validatePasswords = async (): Promise<boolean> => {
         if (!currentPassword) {
             setError('Please enter your current password');
             return false;
         }
 
-        if (currentPassword !== expertInfo?.password) {
+        const isCurrentMatch = await verifyPassword(currentPassword, expertInfo?.password || '');
+        if (!isCurrentMatch) {
             setError(`Current password doesn't match`);
             return false;
         }
@@ -203,7 +222,8 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ navigation }) => {
     };
 
     const handleChangePassword = async () => {
-        if (!validatePasswords()) return;
+        const isValid = await validatePasswords();
+        if (!isValid) return;
 
         setIsLoading(true);
 
@@ -218,7 +238,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ navigation }) => {
                 .collection('experts')
                 .doc(session.expertId)
                 .update({
-                    password: newPassword,
+                    password: await hashPassword(newPassword),
                     lastUpdated: firestore.FieldValue.serverTimestamp(),
                 });
 
@@ -270,7 +290,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = ({ navigation }) => {
     }, [navigation]);
 
     const requirementsMet = {
-        currentMatch: currentPassword === expertInfo?.password,
+        currentMatch: isCurrentValid,
         length: newPassword.length >= 6,
         match: newPassword === confirmPassword && confirmPassword.length > 0,
         different: newPassword !== currentPassword && newPassword.length > 0 && currentPassword.length > 0,

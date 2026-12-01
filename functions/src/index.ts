@@ -190,6 +190,7 @@ export const suspendExpert = functions.https.onCall(async (request) => {
   // Update verifiedExperts
   batch.update(verifiedRef, {
     authorizationStatus: "suspended",
+    statusReason: reason || null,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: request.auth.uid,
   });
@@ -203,6 +204,8 @@ export const suspendExpert = functions.https.onCall(async (request) => {
   if (!expertSnap.empty) {
     batch.update(expertSnap.docs[0].ref, {
       isAvailable: false,
+      authorizationStatus: "suspended",
+      statusReason: reason || null,
       lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
     });
   }
@@ -259,11 +262,29 @@ export const reactivateExpert = functions.https.onCall(async (request) => {
     );
   }
 
-  await verifiedRef.update({
+  const batch = db.batch();
+
+  batch.update(verifiedRef, {
     authorizationStatus: "authorized",
+    statusReason: null,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: request.auth.uid,
   });
+
+  const expertSnap = await db.collection("experts")
+    .where("verifiedRef", "==", verifiedRef)
+    .limit(1)
+    .get();
+
+  if (!expertSnap.empty) {
+    batch.update(expertSnap.docs[0].ref, {
+      authorizationStatus: "authorized",
+      statusReason: null,
+      lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  }
+
+  await batch.commit();
 
   await db.collection("adminActivityLog").add({
     action: "expert_reactivated",
@@ -310,6 +331,7 @@ export const revokeExpert = functions.https.onCall(async (request) => {
 
   batch.update(verifiedRef, {
     authorizationStatus: "revoked",
+    statusReason: reason || null,
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: request.auth.uid,
   });
@@ -324,6 +346,8 @@ export const revokeExpert = functions.https.onCall(async (request) => {
     batch.update(expertSnap.docs[0].ref, {
       isAvailable: false,
       isTrackingEnabled: false,
+      authorizationStatus: "revoked",
+      statusReason: reason || null,
       lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
     });
 

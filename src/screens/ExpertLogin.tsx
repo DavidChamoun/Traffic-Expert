@@ -18,6 +18,7 @@ import firestore from '@react-native-firebase/firestore';
 import { getExpertSession } from '../session/session';
 import { getCurrentLocation } from '../utils/location';
 import { isLocationTurnedOn } from '../utils/permissions.ts';
+import { verifyPassword, hashPassword, isBcryptHash } from '../utils/security';
 
 
 
@@ -124,11 +125,20 @@ const ExpertLogin: React.FC<any> = ({ navigation }) => {
       const expert = expertDoc.data() as Expert;
 
       // Check password
-      if (expert.password !== password) {
+      const isPasswordValid = await verifyPassword(password, expert.password);
+      if (!isPasswordValid) {
         setError('Incorrect Password');
         return;
       }
 
+
+      // Upgrade legacy unhashed password to bcrypt
+      if (!isBcryptHash(expert.password)) {
+        expertDoc.ref.update({
+          password: await hashPassword(password),
+          lastUpdated: firestore.FieldValue.serverTimestamp(),
+        }).catch((err: any) => console.warn('Legacy password upgrade error:', err));
+      }
 
       const verifiedSnap = await licenseRef.get();
 

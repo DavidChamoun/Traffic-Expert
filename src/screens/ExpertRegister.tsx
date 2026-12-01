@@ -19,6 +19,7 @@ import { getExpertSession } from '../session/session';
 import firestore from '@react-native-firebase/firestore';
 import { checkAndPrepareBackgroundLocation, getCurrentLocation } from '../utils/location';
 import { checkAndPrepareLocation, isLocationTurnedOn } from '../utils/permissions.ts';
+import { hashPassword } from '../utils/security';
 
 
 
@@ -192,12 +193,13 @@ const ExpertRegister: React.FC<any> = ({ navigation }) => {
       setInfo(false);
       setInfoText('Checking location permissions...');
 
-      // Create expert account
+      // Create expert account with hashed password
+      const hashedPassword = await hashPassword(password);
       const expertDocRef = await firestore()
         .collection('experts')
         .add({
           verifiedRef: verifiedRef,
-          password: password, // TODO: Hash in production
+          password: hashedPassword,
           isAvailable: false,
           location: geoPoint,
           createdAt: firestore.FieldValue.serverTimestamp(),

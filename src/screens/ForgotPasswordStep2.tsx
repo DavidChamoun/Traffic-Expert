@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import firestore from '@react-native-firebase/firestore';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { hashPassword } from '../utils/security';
 
 const { width, height } = Dimensions.get('window');
 
@@ -149,7 +150,7 @@ const ForgotPasswordStep2: React.FC<ForgotPasswordStep2Props> = ({ route, naviga
                 .collection('experts')
                 .doc(expertDoc.id)
                 .update({
-                    password: newPassword, // ⚠️ hash later in production
+                    password: await hashPassword(newPassword),
                     lastUpdated: firestore.FieldValue.serverTimestamp(),
                 });
 

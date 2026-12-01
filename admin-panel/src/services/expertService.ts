@@ -105,6 +105,7 @@ export async function getAllExperts(): Promise<ExpertWithAccount[]> {
         address: data.address || undefined,
         isRegistered: Boolean(data.isRegistered),
         authorizationStatus,
+        statusReason: data.statusReason || undefined,
         createdBy: data.createdBy || undefined,
         createdAt: data.createdAt ? (data.createdAt as Timestamp).toDate() : undefined,
         updatedAt: data.updatedAt ? (data.updatedAt as Timestamp).toDate() : undefined,
@@ -170,6 +171,7 @@ export async function getExpertByLicense(licenseNumber: string): Promise<ExpertW
       address: data.address || undefined,
       isRegistered: Boolean(data.isRegistered),
       authorizationStatus: data.authorizationStatus || 'authorized',
+      statusReason: data.statusReason || undefined,
       createdBy: data.createdBy || undefined,
       createdAt: data.createdAt ? (data.createdAt as Timestamp).toDate() : undefined,
       updatedAt: data.updatedAt ? (data.updatedAt as Timestamp).toDate() : undefined,
@@ -320,6 +322,7 @@ export async function suspendExpertAction(licenseNumber: string, reason?: string
 
     batch.update(verifiedRef, {
       authorizationStatus: 'suspended',
+      statusReason: reason?.trim() || null,
       updatedAt: serverTimestamp(),
       updatedBy: adminId,
     });
@@ -330,6 +333,8 @@ export async function suspendExpertAction(licenseNumber: string, reason?: string
     if (!accountsSnap.empty) {
       batch.update(accountsSnap.docs[0].ref, {
         isAvailable: false,
+        authorizationStatus: 'suspended',
+        statusReason: reason?.trim() || null,
         lastUpdated: serverTimestamp(),
       });
     }
@@ -358,14 +363,28 @@ export async function reactivateExpertAction(licenseNumber: string): Promise<voi
     const verifiedSnap = await getDoc(verifiedRef);
     if (!verifiedSnap.exists()) throw new Error('Expert not found.');
 
+    const batch = writeBatch(db);
     const currentUser = auth.currentUser;
     const adminId = currentUser?.uid || 'admin';
 
-    await updateDoc(verifiedRef, {
+    batch.update(verifiedRef, {
       authorizationStatus: 'authorized',
+      statusReason: null,
       updatedAt: serverTimestamp(),
       updatedBy: adminId,
     });
+
+    const accountsQuery = query(collection(db, EXPERTS_COLLECTION), where('verifiedRef', '==', verifiedRef));
+    const accountsSnap = await getDocs(accountsQuery);
+    if (!accountsSnap.empty) {
+      batch.update(accountsSnap.docs[0].ref, {
+        authorizationStatus: 'authorized',
+        statusReason: null,
+        lastUpdated: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
 
     await logAdminActivity('expert_reactivated', {
       expertLicense: licenseNumber,
@@ -394,6 +413,7 @@ export async function revokeExpertAction(licenseNumber: string, reason?: string)
 
     batch.update(verifiedRef, {
       authorizationStatus: 'revoked',
+      statusReason: reason?.trim() || null,
       updatedAt: serverTimestamp(),
       updatedBy: adminId,
     });
@@ -404,6 +424,8 @@ export async function revokeExpertAction(licenseNumber: string, reason?: string)
       batch.update(accountsSnap.docs[0].ref, {
         isAvailable: false,
         isTrackingEnabled: false,
+        authorizationStatus: 'revoked',
+        statusReason: reason?.trim() || null,
         lastUpdated: serverTimestamp(),
       });
     }

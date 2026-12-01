@@ -16,6 +16,7 @@ export interface VerifiedExpert {
   isRegistered: boolean;
   /** Added by admin panel; existing docs without this are treated as "authorized" */
   authorizationStatus?: AuthorizationStatus;
+  statusReason?: string;
   createdBy?: string;
   createdAt?: Date;
   updatedAt?: Date;
