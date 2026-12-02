@@ -312,6 +312,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     backgroundColor: isDark ? 'rgba(72,187,120,0.08)' : '#F0FFF4',
     borderBottomWidth: 1,
     borderBottomColor: isDark ? 'rgba(72,187,120,0.15)' : 'rgba(72,187,120,0.1)',
+    display: "none"
   },
   verifiedIcon: {
     backgroundColor: isDark ? '#68D391' : '#48BB78',

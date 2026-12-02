@@ -13,6 +13,12 @@ import ExpertProfile from '../screens/ExpertProfile.tsx';
 import ChangePassword from '../screens/ChangePassword.tsx';
 import ForgotPasswordStep1 from '../screens/ForgotPasswordStep1.tsx';
 import ForgotPasswordStep2 from '../screens/ForgotPasswordStep2.tsx';
+import SafetyGuidePage from '../screens/SafetyGuidePage.tsx';
+import NewsListPage from '../screens/NewsListPage.tsx';
+import NewsDetailPage from '../screens/NewsDetailPage.tsx';
+import WeatherDetailPage from '../screens/WeatherDetailPage.tsx';
+import ExpertRulesPage from '../screens/ExpertRulesPage.tsx';
+import { NewsArticle } from '../services/newsService';
 
 
 
@@ -28,6 +34,11 @@ export type RootStackParamList = {
   ChangePassword: undefined;
   ExpertProfile: undefined;
   FirestoreTest: undefined;
+  SafetyGuide: undefined;
+  NewsList: undefined;
+  NewsDetail: { articleId: string; article?: NewsArticle };
+  WeatherDetail: { latitude?: number; longitude?: number } | undefined;
+  ExpertRules: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -57,6 +68,11 @@ export default function AppNavigator() {
         />
         <Stack.Screen name="ChangePassword" component={ChangePassword} />
         <Stack.Screen name="FirestoreTest" component={FirestoreTest} />
+        <Stack.Screen name="SafetyGuide" component={SafetyGuidePage} />
+        <Stack.Screen name="NewsList" component={NewsListPage} />
+        <Stack.Screen name="NewsDetail" component={NewsDetailPage} />
+        <Stack.Screen name="WeatherDetail" component={WeatherDetailPage} />
+        <Stack.Screen name="ExpertRules" component={ExpertRulesPage} />
       </Stack.Navigator>
     </NavigationContainer>
   );

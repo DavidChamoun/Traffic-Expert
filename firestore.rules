@@ -53,5 +53,13 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if isAdmin();
     }
+
+    // ── news collection ──────────────────────────────────────────────
+    // Public (drivers & experts): read published articles only
+    // Admins: full CRUD (including drafts/unpublished articles)
+    match /news/{articleId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
   }
 }

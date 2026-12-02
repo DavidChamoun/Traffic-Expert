@@ -3,7 +3,6 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { makePhoneCall } from '../utils/phone';
-import useDoubleBackExit from '../utils/doubleBackService';
 
 const steps = [
   { id: 1, title: 'Ensure Safety', desc: 'Check for injuries and move to a safe location if possible. Turn on hazard lights.', icon: 'safety-check' },
@@ -26,9 +25,6 @@ const AdvicePage: React.FC = () => {
   const isDark = colorScheme === 'dark';
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
-
-  useDoubleBackExit();
-
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }}>

@@ -58,6 +58,14 @@ jest.mock('react-native-battery-optimization-check', () => ({
 jest.mock('react-native-device-info', () => ({
   getManufacturer: jest.fn().mockResolvedValue('Google'),
 }));
+jest.mock('react-native-blob-util', () => ({
+  fs: { dirs: { DocumentDir: '' } },
+}));
+jest.mock('react-native-pdf', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return (props: any) => React.createElement(View, props);
+});
 jest.mock('@react-native-firebase/auth', () => () => ({
   currentUser: null,
   signInWithPhoneNumber: jest.fn(),

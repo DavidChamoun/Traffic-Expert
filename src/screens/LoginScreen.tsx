@@ -14,6 +14,7 @@ import {
   Dimensions,
   useColorScheme,
   Platform,
+  Image,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import GradientButton from '../components/GradientButtons';
@@ -99,38 +100,49 @@ const LoginScreen: React.FC = ({ navigation }: any) => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
+          <Image
+            source={require('../assets/Images/traffic_expert.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
           <Text style={styles.title}>TrafficExpert</Text>
           <Text style={styles.subtitle}>Lebanon</Text>
         </View>
 
-        <View style={styles.spacingLarge} />
+        <View style={styles.spacingRegular} />
 
         <View style={styles.welcomeSection}>
           <Text style={styles.welcomeTitle}>Welcome</Text>
           <Text style={styles.welcomeSub}>Choose your role to continue</Text>
         </View>
 
-        <View style={styles.spacingMedium} />
+        <View style={styles.spacingRegular} />
 
         <View style={styles.actions}>
           <GradientButton
-            text="Expert Login"
-            onPress={openExpertLogin}
-            icon="engineering"
+            text="I Need Help - Driver Access"
+            onPress={() => navigation.navigate('DriverMain')}
+            icon="map"
           />
 
           <View style={styles.spacingSmall} />
 
           <TouchableOpacity
-            style={styles.driverBtn}
-            onPress={() => navigation.navigate('DriverMain')}
+            style={styles.secondaryBtn}
+            onPress={openExpertLogin}
             activeOpacity={0.8}
           >
-            <Text style={styles.driverBtnText}>I Need Help - Driver Access</Text>
+            <MaterialIcons
+              name="engineering"
+              size={moderateScale(20)}
+              color={isDark ? '#E2E8F0' : '#102C7E'}
+              style={{ marginRight: 8 }}
+            />
+            <Text style={styles.secondaryBtnText}>Expert Login</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.spacingLarge} />
+        <View style={styles.spacingMedium} />
 
         <View style={styles.dividerRow}>
           <View style={styles.line} />
@@ -138,7 +150,7 @@ const LoginScreen: React.FC = ({ navigation }: any) => {
           <View style={styles.line} />
         </View>
 
-        <View style={styles.spacingXLarge} />
+        <View style={styles.spacingMedium} />
 
         <View style={styles.emergencyBox}>
           <Text style={styles.emergencyTitle}>Emergency Access</Text>
@@ -267,7 +279,12 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    marginTop: responsiveVertical(20),
+    marginTop: responsiveVertical(12),
+  },
+  logo: {
+    width: responsiveSize(68),
+    height: responsiveSize(68),
+    marginBottom: responsiveVertical(8),
   },
   title: {
     fontSize: responsiveSize(32),
@@ -325,25 +342,22 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     width: '100%',
   },
 
-  driverBtn: {
+  secondaryBtn: {
     width: '100%',
-    height: responsiveVertical(56),
+    height: responsiveVertical(54),
     borderRadius: responsiveSize(16),
-    backgroundColor: isDark ? '#1A1A24' : '#fff',
+    backgroundColor: isDark ? '#1A1A24' : '#F8FAFC',
     borderWidth: 1,
-    borderColor: isDark ? '#2D2D3A' : '#E2E8F0',
+    borderColor: isDark ? '#2D2D3A' : '#CBD5E1',
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: isDark ? '#8B5CF6' : '#000',
-    shadowOpacity: isDark ? 0.1 : 0.05,
-    shadowRadius: 10,
-    elevation: isDark ? 0 : 2,
   },
-  driverBtnText: {
+  secondaryBtnText: {
     fontSize: responsiveSize(16),
     fontFamily: 'Outfit-Medium',
     fontWeight: '600',
-    color: isDark ? '#E2E8F0' : '#4A5568',
+    color: isDark ? '#E2E8F0' : '#102C7E',
     textAlign: 'center',
   },
 

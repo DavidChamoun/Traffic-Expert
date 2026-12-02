@@ -13,6 +13,9 @@ import { AddExpertPage } from './pages/AddExpertPage';
 import { EditExpertPage } from './pages/EditExpertPage';
 import { ExpertDetailsPage } from './pages/ExpertDetailsPage';
 import { ActivityLogPage } from './pages/ActivityLogPage';
+import { NewsListPage } from './pages/NewsListPage';
+import { NewsFormPage } from './pages/NewsFormPage';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
 
 export const App: React.FC = () => {
   return (
@@ -48,6 +51,10 @@ export const App: React.FC = () => {
             <Route path="experts/new" element={<AddExpertPage />} />
             <Route path="experts/:licenseNumber" element={<ExpertDetailsPage />} />
             <Route path="experts/:licenseNumber/edit" element={<EditExpertPage />} />
+            <Route path="news" element={<NewsListPage />} />
+            <Route path="news/new" element={<NewsFormPage />} />
+            <Route path="news/:id/edit" element={<NewsFormPage />} />
+            <Route path="change-password" element={<ChangePasswordPage />} />
             <Route path="activity" element={<ActivityLogPage />} />
           </Route>
 

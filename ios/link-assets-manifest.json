@@ -2,6 +2,14 @@
   "migIndex": 1,
   "data": [
     {
+      "path": "src/assets/documents/expert_rules.pdf",
+      "sha1": "29e7139f8db298c20b9b0764ad5c858f0750677a"
+    },
+    {
+      "path": "src/assets/documents/README.txt",
+      "sha1": "41e3104fdf64083c9732241bc4eddf31ef6731d2"
+    },
+    {
       "path": "src/assets/fonts/Outfit-Black.ttf",
       "sha1": "ea3a5e53fe33a31ff5c020bea83e933e380e0620"
     },

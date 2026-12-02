@@ -27,7 +27,6 @@ import { getCurrentLocation } from '../utils/location';
 import { checkAndPrepareLocation, requestBatteryUnrestricted } from '../utils/permissions';
 import { updateExpertLocation } from '../utils/firestoreService';
 import { isTrackingActive, startTracking, stopTracking } from '../utils/backgroundLocationService';
-import useDoubleBackExit from '../utils/doubleBackService';
 import { makePhoneCall } from '../utils/phone';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -54,8 +53,6 @@ const ExpertProfile: React.FC = () => {
   const isDark = colorScheme === 'dark';
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
-
-  useDoubleBackExit();
 
   const isRestricted = expertInfo?.authorizationStatus === 'suspended' || expertInfo?.authorizationStatus === 'revoked';
   const isRevoked = expertInfo?.authorizationStatus === 'revoked';
@@ -457,6 +454,26 @@ const ExpertProfile: React.FC = () => {
             <View style={{ flex: 1, marginLeft: 16 }}>
               <Text style={styles.cardTitle}>Change Password</Text>
               <Text style={styles.cardSub}>Update your account password</Text>
+            </View>
+
+            <MaterialIcons name="chevron-right" size={24} color="#A0AEC0" />
+          </View>
+        </TouchableOpacity>
+
+        {/* Expert Rules & Regulations Shortcut */}
+        <TouchableOpacity
+          style={styles.changePasswordCard}
+          onPress={() => navigation.navigate('ExpertRules')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.row}>
+            <View style={styles.passwordIconCircle}>
+              <MaterialIcons name="gavel" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+            </View>
+
+            <View style={{ flex: 1, marginLeft: 16 }}>
+              <Text style={styles.cardTitle}>Rules & Regulations</Text>
+              <Text style={styles.cardSub}>View official syndicate guidelines & circulars</Text>
             </View>
 
             <MaterialIcons name="chevron-right" size={24} color="#A0AEC0" />

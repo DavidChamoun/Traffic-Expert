@@ -7,16 +7,17 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
-  Alert,
+  BackHandler,
   Dimensions,
   Platform,
   useColorScheme
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getExpertSession } from '../session/session';
 import MapPage from './MapPage.tsx';
 import ExpertsList from './ExpertsList.tsx';
-import AdvicePage from './AdvicePage.tsx';
+import RoadHubPage from './RoadHubPage.tsx';
 import ExpertProfile from './ExpertProfile.tsx';
 import firestore from '@react-native-firebase/firestore';
 import { requestBatteryUnrestricted } from '../utils/permissions.ts';
@@ -35,7 +36,7 @@ const moderateScale = (size: number, factor = 0.5) => size + (scale(size) - size
 const TABS = [
   { key: 'map', label: 'Map', icon: 'map' },
   { key: 'experts', label: 'Experts', icon: 'list-alt' },
-  { key: 'advice', label: 'Advice', icon: 'help-outline' },
+  { key: 'roadHub', label: 'Road Hub', icon: 'dashboard' },
 ];
 
 const DriverMain: React.FC<any> = ({ navigation }) => {
@@ -44,8 +45,26 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
 
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const isFocused = useIsFocused();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
+
+  // Only prompt "Press again to exit" on the Map landing tab when DriverMain is focused
+  useDoubleBackExit(isFocused && currentIndex === 0);
+
+  // When on a non-Map tab inside DriverMain, hardware back returns to Map tab
+  useEffect(() => {
+    if (!isFocused || currentIndex === 0) {
+      return;
+    }
+
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setCurrentIndex(0);
+      return true;
+    });
+
+    return () => sub.remove();
+  }, [isFocused, currentIndex]);
 
   useEffect(() => {
     let isMounted = true;
@@ -106,16 +125,12 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
       case 1:
         return 'All Experts';
       case 2:
-        return 'Safety Guide';
+        return 'Road Hub';
       case 3:
         return 'Expert Profile';
       default:
         return 'Traffic Expert';
     }
-  };
-
-  const showSnack = (message: string) => {
-    Alert.alert('', message);
   };
 
   return (
@@ -143,13 +158,13 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
 
       <View style={styles.content}>
         <View style={[styles.pageContainer, currentIndex !== 0 && styles.hiddenPage]}>
-          <MapPage onCenterPress={() => showSnack('Centering map on your location')} />
+          <MapPage />
         </View>
         <View style={[styles.pageContainer, currentIndex !== 1 && styles.hiddenPage]}>
           <ExpertsList />
         </View>
         <View style={[styles.pageContainer, currentIndex !== 2 && styles.hiddenPage]}>
-          <AdvicePage />
+          <RoadHubPage />
         </View>
         {session?.expertId && (
           <View style={[styles.pageContainer, currentIndex !== 3 && styles.hiddenPage]}>

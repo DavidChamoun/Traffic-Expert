@@ -2,12 +2,16 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
   User,
   IdTokenResult
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, functions, db } from '../config/firebase';
+import { logAdminActivity } from './activityService';
 
 export interface AdminAuthState {
   user: User | null;
@@ -81,4 +85,25 @@ export async function claimInitialAdmin(): Promise<string> {
  */
 export function subscribeToAuth(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, callback);
+}
+
+/**
+ * Re-authenticate the current admin and update their Firebase Auth password.
+ */
+export async function changeAdminPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    throw new Error('No authenticated administrator session found.');
+  }
+
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
+
+  await logAdminActivity('admin_password_changed', {
+    metadata: { email: user.email },
+  });
 }

@@ -1,12 +1,12 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   Users,
   UserPlus,
   History,
   ShieldCheck,
-  Scale
+  Newspaper
 } from 'lucide-react';
 
 import logoImg from '../assets/images/traffic_expert.png';
@@ -17,6 +17,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
+  const { pathname } = useLocation();
   const navItems = [
     {
       to: '/',
@@ -33,6 +34,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
       to: '/experts/new',
       label: 'Authorize Expert',
       icon: UserPlus,
+    },
+    {
+      to: '/news',
+      label: 'News & Announcements',
+      icon: Newspaper,
     },
     {
       to: '/activity',
@@ -83,13 +89,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen }) => {
               key={item.to}
               to={item.to}
               end={item.exact}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
+              className={({ isActive }) => {
+                const active =
+                  item.to === '/experts'
+                    ? pathname === '/experts' ||
+                      (pathname.startsWith('/experts/') && pathname !== '/experts/new')
+                    : isActive;
+                return `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  active
                     ? 'bg-primary-600 text-white shadow-sm shadow-primary-900/30'
                     : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                }`
-              }
+                }`;
+              }}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{item.label}</span>

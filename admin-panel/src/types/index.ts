@@ -53,7 +53,43 @@ export type ActivityAction =
   | 'expert_revoked'
   | 'expert_deleted'
   | 'admin_granted'
-  | 'initial_admin_created';
+  | 'initial_admin_created'
+  | 'admin_password_changed'
+  | 'news_created'
+  | 'news_updated'
+  | 'news_published'
+  | 'news_unpublished'
+  | 'news_deleted';
+
+// ── News & Announcements ────────────────────────────────────────────
+export type NewsAudience = 'all' | 'drivers' | 'experts';
+export type NewsStatus = 'draft' | 'published';
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  description: string;
+  content: string;
+  targetAudience: NewsAudience;
+  status: NewsStatus;
+  isPinned: boolean;
+  createdAt?: Date;
+  updatedAt?: Date;
+  publishedAt?: Date | null;
+  createdBy?: string;
+  updatedBy?: string;
+  notificationSent?: boolean;
+  notificationSentAt?: Date | null;
+}
+
+export interface NewsFormData {
+  title: string;
+  description: string;
+  content: string;
+  targetAudience: NewsAudience;
+  status: NewsStatus;
+  isPinned: boolean;
+}
 
 export interface ActivityLogEntry {
   id: string;

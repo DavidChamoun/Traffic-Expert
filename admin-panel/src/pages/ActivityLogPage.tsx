@@ -113,6 +113,31 @@ export const ActivityLogPage: React.FC = () => {
             Admin Provisioned
           </span>
         );
+      case 'admin_password_changed':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-500" />
+            Password Updated
+          </span>
+        );
+      case 'news_created':
+      case 'news_updated':
+      case 'news_published':
+      case 'news_unpublished':
+      case 'news_deleted': {
+        const labels: Record<string, string> = {
+          news_created: 'News Draft Created',
+          news_updated: 'News Updated',
+          news_published: 'News Published',
+          news_unpublished: 'News Unpublished',
+          news_deleted: 'News Deleted',
+        };
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            {labels[action] || action}
+          </span>
+        );
+      }
       default:
         return (
           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">

@@ -21,8 +21,9 @@ import { checkAndPrepareLocation, isLocationTurnedOn } from '../utils/permission
 import { useNavigation } from '@react-navigation/native';
 import firestore from '@react-native-firebase/firestore';
 import { getExpertSession } from '../session/session';
-import useDoubleBackExit from '../utils/doubleBackService.ts';
 import ENV from '../config/env';
+import WeatherMiniCard from '../components/WeatherMiniCard';
+import { saveLastKnownCoords } from '../services/weatherService';
 
 type Props = {
   onCenterPress?: () => void;
@@ -79,8 +80,11 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
 
   const [userRegion, setUserRegion] = useState(defaultRegion);
 
-
-  useDoubleBackExit();
+  useEffect(() => {
+    if (userLocation) {
+      saveLastKnownCoords(userLocation.latitude, userLocation.longitude);
+    }
+  }, [userLocation]);
 
 
   const calculateDistanceKm = useCallback(
@@ -296,6 +300,26 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
     setDialogVisible(false);
   }, [selectedExpert]);
 
+  const handleCenterOnUser = useCallback(async () => {
+    try {
+      const target = userLocation || (await getCurrentLocation());
+      if (!userLocation) {
+        setUserLocation(target);
+      }
+      const region = {
+        latitude: target.latitude,
+        longitude: target.longitude,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
+      };
+      setUserRegion(region);
+      mapRef.current?.animateToRegion(region, 600);
+      onCenterPress?.();
+    } catch {
+      ToastAndroid.show('Unable to get current location', ToastAndroid.SHORT);
+    }
+  }, [userLocation, onCenterPress]);
+
   // /**
   //  * Handle refresh button press
   //  */
@@ -344,7 +368,7 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
           provider={PROVIDER_GOOGLE}
           region={userRegion}
           showsUserLocation
-          showsMyLocationButton={true}
+          showsMyLocationButton={false}
           loadingEnabled
           loadingIndicatorColor="#102C7E"
         >
@@ -362,6 +386,34 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
             />
           ))}
         </MapView>
+
+        {/* Unobtrusive Weather Card */}
+        <WeatherMiniCard
+          latitude={(userLocation || defaultRegion).latitude}
+          longitude={(userLocation || defaultRegion).longitude}
+          onPress={() => {
+            const coords = userLocation || defaultRegion;
+            saveLastKnownCoords(coords.latitude, coords.longitude);
+            navigation.navigate('WeatherDetail', {
+              latitude: coords.latitude,
+              longitude: coords.longitude,
+            });
+          }}
+        />
+
+        {/* Custom Center-on-User Button matching Weather pill */}
+        <TouchableOpacity
+          style={styles.myLocationPill}
+          onPress={handleCenterOnUser}
+          activeOpacity={0.85}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <MaterialIcons
+            name="my-location"
+            size={19}
+            color={isDark ? '#63B3ED' : '#102C7E'}
+          />
+        </TouchableOpacity>
 
         {/* Control buttons */}
         {/* <View style={styles.controlsContainer}>
@@ -555,6 +607,24 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     bottom: 20,
     right: 20,
     alignItems: 'center',
+  },
+  myLocationPill: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: isDark ? 'rgba(18,18,26,0.92)' : 'rgba(255,255,255,0.96)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: isDark ? '#2D2D3A' : '#E2E8F0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.14,
+    shadowRadius: 5,
+    elevation: 4,
   },
   callBtn: {
     width: 60,
