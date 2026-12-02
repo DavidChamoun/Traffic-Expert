@@ -20,6 +20,7 @@ type WeatherVisualKind =
 
 interface WeatherHeroContainerProps {
   weatherCode?: number;
+  isDay?: boolean;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }
@@ -33,46 +34,106 @@ function getWeatherVisualKind(code: number): WeatherVisualKind {
   return 'rain';
 }
 
-const GRADIENTS: Record<WeatherVisualKind, string[]> = {
-  clear: ['#0B3B75', '#1565C0', '#2998E4'],
-  cloudy: ['#1E3A5F', '#335C81', '#4E7A9E'],
-  fog: ['#334155', '#475569', '#64748B'],
-  rain: ['#0B1F44', '#163A70', '#24528A'],
-  storm: ['#0F172A', '#1E1B4B', '#312E81'],
-  snow: ['#1E3A8A', '#2563EB', '#60A5FA'],
-};
+function getGradientColors(kind: WeatherVisualKind, isDay: boolean): string[] {
+  if (!isDay) {
+    switch (kind) {
+      case 'clear':
+        return ['#090D24', '#141E46', '#1E3A6D'];
+      case 'cloudy':
+        return ['#0F172A', '#1E293B', '#334155'];
+      case 'fog':
+        return ['#1E293B', '#334155', '#475569'];
+      case 'storm':
+        return ['#090D16', '#17153B', '#2E236C'];
+      case 'snow':
+        return ['#0F172A', '#1E3A8A', '#2563EB'];
+      default:
+        return ['#07132A', '#0F274D', '#1B3B6F'];
+    }
+  }
 
-const PARTICLE_SEEDS = [
-  { left: '8%', delay: 0, size: 1 },
-  { left: '20%', delay: 0.25, size: 0.85 },
-  { left: '34%', delay: 0.5, size: 1.1 },
-  { left: '48%', delay: 0.15, size: 0.9 },
-  { left: '62%', delay: 0.65, size: 1.05 },
-  { left: '76%', delay: 0.35, size: 0.9 },
-  { left: '88%', delay: 0.8, size: 1 },
+  switch (kind) {
+    case 'clear':
+      return ['#0B3B75', '#1565C0', '#2998E4'];
+    case 'cloudy':
+      return ['#1E3A5F', '#335C81', '#4E7A9E'];
+    case 'fog':
+      return ['#334155', '#475569', '#64748B'];
+    case 'storm':
+      return ['#0F172A', '#1E1B4B', '#312E81'];
+    case 'snow':
+      return ['#1E3A8A', '#2563EB', '#60A5FA'];
+    default:
+      return ['#0B1F44', '#163A70', '#24528A'];
+  }
+}
+
+const FOREGROUND_PARTICLES = [
+  { left: '7%', delay: 0.0, size: 1.05 },
+  { left: '19%', delay: 0.28, size: 0.9 },
+  { left: '32%', delay: 0.54, size: 1.15 },
+  { left: '46%', delay: 0.14, size: 0.95 },
+  { left: '61%', delay: 0.68, size: 1.1 },
+  { left: '75%', delay: 0.38, size: 0.95 },
+  { left: '89%', delay: 0.82, size: 1.05 },
+];
+
+const BACKGROUND_PARTICLES = [
+  { left: '13%', delay: 0.42, size: 0.7 },
+  { left: '26%', delay: 0.12, size: 0.65 },
+  { left: '40%', delay: 0.76, size: 0.75 },
+  { left: '54%', delay: 0.32, size: 0.7 },
+  { left: '68%', delay: 0.9, size: 0.65 },
+  { left: '82%', delay: 0.58, size: 0.75 },
+];
+
+const NIGHT_STARS = [
+  { top: 18, left: '14%', size: 3, phase: 0 },
+  { top: 42, left: '28%', size: 2, phase: 1 },
+  { top: 24, left: '46%', size: 3, phase: 0 },
+  { top: 64, left: '62%', size: 2, phase: 1 },
+  { top: 22, left: '76%', size: 2.5, phase: 0 },
+  { top: 58, left: '84%', size: 3, phase: 1 },
 ];
 
 const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
   weatherCode = 0,
+  isDay = true,
   style,
   children,
 }) => {
   const kind = useMemo(() => getWeatherVisualKind(weatherCode), [weatherCode]);
-  const colors = GRADIENTS[kind];
+  const colors = useMemo(() => getGradientColors(kind, isDay), [kind, isDay]);
 
-  const loopAnim = useRef(new Animated.Value(0)).current;
+  const fastLoop = useRef(new Animated.Value(0)).current;
+  const slowLoop = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(0)).current;
   const flashAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    loopAnim.setValue(0);
+    fastLoop.setValue(0);
+    slowLoop.setValue(0);
     pulseAnim.setValue(0);
     flashAnim.setValue(0);
 
-    const loop = Animated.loop(
-      Animated.timing(loopAnim, {
+    const fastDuration =
+      kind === 'rain' || kind === 'storm' ? 1200 : kind === 'snow' ? 3200 : 6500;
+    const slowDuration =
+      kind === 'rain' || kind === 'storm' ? 1900 : kind === 'snow' ? 4800 : 10500;
+
+    const fastAnim = Animated.loop(
+      Animated.timing(fastLoop, {
         toValue: 1,
-        duration: kind === 'rain' || kind === 'storm' ? 1400 : kind === 'snow' ? 3600 : 7000,
+        duration: fastDuration,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+
+    const slowAnim = Animated.loop(
+      Animated.timing(slowLoop, {
+        toValue: 1,
+        duration: slowDuration,
         easing: Easing.linear,
         useNativeDriver: true,
       })
@@ -99,25 +160,25 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
     if (kind === 'storm') {
       flashLoop = Animated.loop(
         Animated.sequence([
-          Animated.delay(2600),
+          Animated.delay(2500),
           Animated.timing(flashAnim, {
-            toValue: 0.35,
-            duration: 90,
+            toValue: 0.36,
+            duration: 85,
             useNativeDriver: true,
           }),
           Animated.timing(flashAnim, {
             toValue: 0,
-            duration: 180,
+            duration: 160,
             useNativeDriver: true,
           }),
           Animated.timing(flashAnim, {
-            toValue: 0.22,
+            toValue: 0.24,
             duration: 70,
             useNativeDriver: true,
           }),
           Animated.timing(flashAnim, {
             toValue: 0,
-            duration: 320,
+            duration: 300,
             useNativeDriver: true,
           }),
         ])
@@ -125,29 +186,100 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
       flashLoop.start();
     }
 
-    loop.start();
+    fastAnim.start();
+    slowAnim.start();
     pulse.start();
 
     return () => {
-      loop.stop();
+      fastAnim.stop();
+      slowAnim.stop();
       pulse.stop();
       flashLoop?.stop();
     };
-  }, [kind, loopAnim, pulseAnim, flashAnim]);
+  }, [kind, fastLoop, slowLoop, pulseAnim, flashAnim]);
 
   const sunScale = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.18],
+    outputRange: [1, 1.2],
   });
   const sunOpacity = pulseAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.32, 0.58],
+    outputRange: [0.3, 0.56],
+  });
+  const rayRotate = slowLoop.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
   });
 
-  const driftX = loopAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-30, 30],
+  const driftFast = fastLoop.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [-24, 24, -24],
   });
+  const driftSlow = slowLoop.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [28, -28, 28],
+  });
+
+  const starOpacityA = pulseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.25, 0.9],
+  });
+  const starOpacityB = pulseAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.85, 0.25],
+  });
+
+  const renderPrecipitation = (
+    seeds: typeof FOREGROUND_PARTICLES,
+    driver: Animated.Value,
+    isForeground: boolean
+  ) =>
+    seeds.map((p, idx) => {
+      const shifted = Animated.modulo(Animated.add(driver, p.delay), 1);
+      const translateY = shifted.interpolate({
+        inputRange: [0, 1],
+        outputRange: [-30, 220],
+      });
+
+      if (kind === 'snow') {
+        const swayX = shifted.interpolate({
+          inputRange: [0, 0.5, 1],
+          outputRange: [-7, 7, -7],
+        });
+        const size = (isForeground ? 8 : 5) * p.size;
+        return (
+          <Animated.View
+            key={`${isForeground ? 'fg' : 'bg'}-${idx}`}
+            style={[
+              styles.snowFlake,
+              {
+                left: p.left as any,
+                width: size,
+                height: size,
+                borderRadius: size / 2,
+                opacity: isForeground ? 0.8 : 0.42,
+                transform: [{ translateY }, { translateX: swayX }],
+              },
+            ]}
+          />
+        );
+      }
+
+      return (
+        <Animated.View
+          key={`${isForeground ? 'fg' : 'bg'}-${idx}`}
+          style={[
+            styles.rainDrop,
+            {
+              left: p.left as any,
+              height: (isForeground ? 24 : 16) * p.size,
+              opacity: isForeground ? 0.62 : 0.3,
+              transform: [{ translateY }, { rotate: '14deg' }],
+            },
+          ]}
+        />
+      );
+    });
 
   return (
     <LinearGradient
@@ -158,106 +290,96 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
     >
       {/* Animated Weather Background Layer */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {kind === 'clear' && (
+        {/* Night stars for clear or cloudy nights */}
+        {!isDay && (kind === 'clear' || kind === 'cloudy') && (
+          <>
+            {NIGHT_STARS.map((s, idx) => (
+              <Animated.View
+                key={idx}
+                style={[
+                  styles.star,
+                  {
+                    top: s.top,
+                    left: s.left as any,
+                    width: s.size,
+                    height: s.size,
+                    borderRadius: s.size / 2,
+                    opacity: s.phase === 0 ? starOpacityA : starOpacityB,
+                  },
+                ]}
+              />
+            ))}
+          </>
+        )}
+
+        {/* Clear Day: pulsing sun + rotating rays */}
+        {kind === 'clear' && isDay && (
           <>
             <Animated.View
               style={[
+                styles.sunRays,
+                { transform: [{ rotate: rayRotate }] },
+              ]}
+            />
+            <Animated.View
+              style={[
                 styles.sunGlowOuter,
-                {
-                  opacity: sunOpacity,
-                  transform: [{ scale: sunScale }],
-                },
+                { opacity: sunOpacity, transform: [{ scale: sunScale }] },
               ]}
             />
             <Animated.View
               style={[
                 styles.sunGlowInner,
-                {
-                  transform: [{ scale: sunScale }],
-                },
+                { transform: [{ scale: sunScale }] },
               ]}
             />
           </>
         )}
 
+        {/* Clear Night: soft glowing moon */}
+        {kind === 'clear' && !isDay && (
+          <>
+            <Animated.View
+              style={[
+                styles.moonHalo,
+                { opacity: sunOpacity, transform: [{ scale: sunScale }] },
+              ]}
+            />
+            <View style={styles.moonBody} />
+          </>
+        )}
+
+        {/* Cloudy / Fog: multi-layer drifting bands */}
         {(kind === 'cloudy' || kind === 'fog') && (
           <>
             <Animated.View
               style={[
                 kind === 'fog' ? styles.fogBandTop : styles.cloudBlobOne,
-                { transform: [{ translateX: driftX }] },
+                { transform: [{ translateX: driftSlow }] },
               ]}
             />
             <Animated.View
               style={[
-                kind === 'fog' ? styles.fogBandBottom : styles.cloudBlobTwo,
-                {
-                  transform: [
-                    {
-                      translateX: Animated.multiply(driftX, -1),
-                    },
-                  ],
-                },
+                kind === 'fog' ? styles.fogBandMid : styles.cloudBlobTwo,
+                { transform: [{ translateX: driftFast }] },
+              ]}
+            />
+            <Animated.View
+              style={[
+                kind === 'fog' ? styles.fogBandBottom : styles.cloudBlobThree,
+                { transform: [{ translateX: driftSlow }] },
               ]}
             />
           </>
         )}
 
-        {(kind === 'rain' || kind === 'storm') &&
-          PARTICLE_SEEDS.map((p, idx) => {
-            const shifted = Animated.modulo(
-              Animated.add(loopAnim, p.delay),
-              1
-            );
-            const translateY = shifted.interpolate({
-              inputRange: [0, 1],
-              outputRange: [-30, 210],
-            });
-            return (
-              <Animated.View
-                key={idx}
-                style={[
-                  styles.rainDrop,
-                  {
-                    left: p.left as any,
-                    height: 22 * p.size,
-                    transform: [{ translateY }, { rotate: '14deg' }],
-                  },
-                ]}
-              />
-            );
-          })}
-
-        {kind === 'snow' &&
-          PARTICLE_SEEDS.map((p, idx) => {
-            const shifted = Animated.modulo(
-              Animated.add(loopAnim, p.delay),
-              1
-            );
-            const translateY = shifted.interpolate({
-              inputRange: [0, 1],
-              outputRange: [-20, 210],
-            });
-            const swayX = shifted.interpolate({
-              inputRange: [0, 0.5, 1],
-              outputRange: [-6, 8, -6],
-            });
-            return (
-              <Animated.View
-                key={idx}
-                style={[
-                  styles.snowFlake,
-                  {
-                    left: p.left as any,
-                    width: 8 * p.size,
-                    height: 8 * p.size,
-                    borderRadius: 4 * p.size,
-                    transform: [{ translateY }, { translateX: swayX }],
-                  },
-                ]}
-              />
-            );
-          })}
+        {/* 2-layer Parallax Rain / Storm / Snow */}
+        {(kind === 'rain' || kind === 'storm' || kind === 'snow') && (
+          <>
+            {renderPrecipitation(BACKGROUND_PARTICLES, slowLoop, false)}
+            {renderPrecipitation(FOREGROUND_PARTICLES, fastLoop, true)}
+          </>
+        )}
 
         {kind === 'storm' && (
           <Animated.View
@@ -269,8 +391,15 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
         )}
       </View>
 
-      {/* Glassmorphic Frosted Overlay */}
-      <View style={styles.glassOverlay}>{children}</View>
+      {/* Glassmorphic Specular Frosted Overlay */}
+      <LinearGradient
+        colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0.06)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.glassOverlay}
+      >
+        {children}
+      </LinearGradient>
     </LinearGradient>
   );
 };
@@ -283,16 +412,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
+    shadowOpacity: 0.24,
     shadowRadius: 10,
     elevation: 6,
   },
   glassOverlay: {
     padding: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
     borderRadius: 18,
+  },
+  sunRays: {
+    position: 'absolute',
+    top: -60,
+    right: -50,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    borderWidth: 18,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(253, 224, 71, 0.16)',
   },
   sunGlowOuter: {
     position: 'absolute',
@@ -312,52 +451,92 @@ const styles = StyleSheet.create({
     borderRadius: 48,
     backgroundColor: 'rgba(254, 240, 138, 0.35)',
   },
+  moonHalo: {
+    position: 'absolute',
+    top: -26,
+    right: -18,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: 'rgba(147, 197, 253, 0.25)',
+  },
+  moonBody: {
+    position: 'absolute',
+    top: 8,
+    right: 16,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(226, 232, 240, 0.85)',
+  },
+  star: {
+    position: 'absolute',
+    backgroundColor: '#F8FAFC',
+  },
   cloudBlobOne: {
     position: 'absolute',
-    top: -18,
-    right: 12,
-    width: 140,
-    height: 70,
-    borderRadius: 35,
+    top: -16,
+    right: 8,
+    width: 145,
+    height: 66,
+    borderRadius: 33,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
   },
   cloudBlobTwo: {
     position: 'absolute',
+    top: 34,
+    left: 24,
+    width: 120,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.11)',
+  },
+  cloudBlobThree: {
+    position: 'absolute',
     bottom: -16,
-    left: 20,
-    width: 160,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    right: 30,
+    width: 165,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: 'rgba(255, 255, 255, 0.09)',
   },
   fogBandTop: {
     position: 'absolute',
-    top: 22,
-    left: -20,
-    right: -20,
-    height: 28,
-    borderRadius: 14,
+    top: 18,
+    left: -24,
+    right: -24,
+    height: 26,
+    borderRadius: 13,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  fogBandMid: {
+    position: 'absolute',
+    top: 66,
+    left: -24,
+    right: -24,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   fogBandBottom: {
     position: 'absolute',
-    bottom: 24,
-    left: -20,
-    right: -20,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(255, 255, 255, 0.11)',
+    bottom: 20,
+    left: -24,
+    right: -24,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   rainDrop: {
     position: 'absolute',
     top: 0,
     width: 2,
     borderRadius: 1,
-    backgroundColor: 'rgba(186, 230, 253, 0.55)',
+    backgroundColor: 'rgba(186, 230, 253, 0.85)',
   },
   snowFlake: {
     position: 'absolute',
     top: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.72)',
+    backgroundColor: '#FFFFFF',
   },
 });

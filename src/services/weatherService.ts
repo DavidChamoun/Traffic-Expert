@@ -14,6 +14,7 @@ export const DEFAULT_WEATHER_COORDS = {
 export interface CurrentWeather {
   temperatureC: number;
   apparentTemperatureC: number;
+  isDay: boolean;
   weatherCode: number;
   windSpeedKmh: number;
   precipitationMm: number;
@@ -154,6 +155,7 @@ function parseOpenMeteoResponse(json: any, latitude: number, longitude: number):
     current: {
       temperatureC: Number(cur.temperature_2m ?? 0),
       apparentTemperatureC: Number(cur.apparent_temperature ?? cur.temperature_2m ?? 0),
+      isDay: cur.is_day === undefined ? true : Boolean(cur.is_day),
       weatherCode: Number(cur.weather_code ?? 0),
       windSpeedKmh: Number(cur.wind_speed_10m ?? 0),
       precipitationMm: Number(cur.precipitation ?? 0),
@@ -190,7 +192,7 @@ export async function getWeatherForLocation(
     `https://api.open-meteo.com/v1/forecast` +
     `?latitude=${latitude.toFixed(4)}` +
     `&longitude=${longitude.toFixed(4)}` +
-    `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,visibility` +
+    `&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,precipitation,visibility` +
     `&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,visibility` +
     `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max` +
     `&timezone=auto` +

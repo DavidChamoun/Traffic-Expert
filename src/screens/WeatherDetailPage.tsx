@@ -178,6 +178,7 @@ const WeatherDetailPage: React.FC = () => {
           {/* Current Weather Hero Card */}
           <WeatherHeroContainer
             weatherCode={weather.current.weatherCode}
+            isDay={weather.current.isDay}
             style={styles.heroCardWrap}
           >
             <View style={styles.heroTop}>

@@ -135,6 +135,7 @@ const RoadHubPage: React.FC = () => {
       >
         <WeatherHeroContainer
           weatherCode={weather?.current.weatherCode ?? 0}
+          isDay={weather?.current.isDay ?? true}
           style={styles.weatherCardWrap}
         >
           <View style={styles.weatherHeader}>
