@@ -12,7 +12,6 @@ import {
   ToastAndroid,
   Pressable,
   Modal,
-  useColorScheme,
   ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -28,6 +27,8 @@ import { checkAndPrepareLocation, requestBatteryUnrestricted } from '../utils/pe
 import { updateExpertLocation } from '../utils/firestoreService';
 import { isTrackingActive, startTracking, stopTracking } from '../utils/backgroundLocationService';
 import { makePhoneCall } from '../utils/phone';
+import PreferencesSection from '../components/PreferencesSection';
+import { useIsDark } from '../context/PreferencesContext';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -49,8 +50,7 @@ const ExpertProfile: React.FC = () => {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [trackingEnabled, setTrackingEnabled] = useState(false);
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -312,7 +312,7 @@ const ExpertProfile: React.FC = () => {
   if (loading) {
     return (
       <SafeAreaView style={[styles.safe, styles.loadingScreen]}>
-        <ActivityIndicator size="large" color={isDark ? '#002fbdff' : '#102C7E'} />
+        <ActivityIndicator size="large" color={isDark ? '#63B3ED' : '#102C7E'} />
       </SafeAreaView>
     );
   }
@@ -345,7 +345,7 @@ const ExpertProfile: React.FC = () => {
         <View style={styles.card}>
           <View style={styles.row}>
             <View style={styles.iconCircle}>
-              <MaterialIcons name="phone" size={24} color={isDark ? '#002fbdff' : '#102C7E'} />
+              <MaterialIcons name="phone" size={24} color={isDark ? '#63B3ED' : '#102C7E'} />
             </View>
 
             <View style={{ flex: 1, marginLeft: 16 }}>
@@ -366,14 +366,14 @@ const ExpertProfile: React.FC = () => {
         {/* Expert Information */}
         <View style={styles.infoContainer}>
           <View style={styles.infoHeader}>
-            <MaterialIcons name="info" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+            <MaterialIcons name="info" size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
             <Text style={styles.infoHeaderText}>  Expert Information</Text>
           </View>
 
           {infoRows.map((row, index) => (
             <View key={index} style={styles.infoItem}>
               <View style={styles.infoIconWrap}>
-                <MaterialIcons name={row.icon} size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+                <MaterialIcons name={row.icon} size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
               </View>
 
               <View style={{ marginLeft: 16 }}>
@@ -388,7 +388,7 @@ const ExpertProfile: React.FC = () => {
         <View style={styles.card}>
           <View style={styles.row}>
             <View style={styles.passwordIconCircle}>
-              <MaterialCommunityIcons name="map-marker-check" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+              <MaterialCommunityIcons name="map-marker-check" size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
             </View>
 
             <View style={{ flex: 1, marginLeft: 16 }}>
@@ -422,7 +422,7 @@ const ExpertProfile: React.FC = () => {
           <View style={{ position: 'relative' }}>
             <View style={styles.row}>
               <View style={styles.passwordIconCircle}>
-                <MaterialIcons name="location-pin" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+                <MaterialIcons name="location-pin" size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
               </View>
 
               <View style={{ flex: 1, marginLeft: 16 }}>
@@ -433,7 +433,7 @@ const ExpertProfile: React.FC = () => {
 
             {locationIsLoading && (
               <View style={styles.loadingOverlay}>
-                <ActivityIndicator size="small" color={isDark ? '#002fbdff' : '#102C7E'} />
+                <ActivityIndicator size="small" color={isDark ? '#63B3ED' : '#102C7E'} />
               </View>
             )}
           </View>
@@ -448,7 +448,7 @@ const ExpertProfile: React.FC = () => {
         >
           <View style={styles.row}>
             <View style={styles.passwordIconCircle}>
-              <MaterialIcons name="lock" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+              <MaterialIcons name="lock" size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
             </View>
 
             <View style={{ flex: 1, marginLeft: 16 }}>
@@ -468,7 +468,7 @@ const ExpertProfile: React.FC = () => {
         >
           <View style={styles.row}>
             <View style={styles.passwordIconCircle}>
-              <MaterialIcons name="gavel" size={20} color={isDark ? '#002fbdff' : '#102C7E'} />
+              <MaterialIcons name="gavel" size={20} color={isDark ? '#63B3ED' : '#102C7E'} />
             </View>
 
             <View style={{ flex: 1, marginLeft: 16 }}>
@@ -499,6 +499,9 @@ const ExpertProfile: React.FC = () => {
             </Text>
           </View>
         </View>
+
+        {/* Preferences Section */}
+        <PreferencesSection />
 
         {/* Normal Logout Button */}
         <TouchableOpacity

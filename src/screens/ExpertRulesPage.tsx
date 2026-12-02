@@ -1,5 +1,6 @@
 // src/screens/ExpertRulesPage.tsx
 import React, { useRef, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -7,7 +8,6 @@ import {
   SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
-  useColorScheme,
 } from 'react-native';
 import Pdf from 'react-native-pdf';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -16,7 +16,7 @@ import StateView from '../components/StateView';
 import { getRulesPdfSource } from '../services/rulesDocumentService';
 
 const ExpertRulesPage: React.FC = () => {
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const pdfRef = useRef<any>(null);

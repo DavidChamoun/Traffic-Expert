@@ -1,6 +1,7 @@
 // src/screens/ExpertsList.tsx
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, Image, SafeAreaView, useColorScheme } from 'react-native';
+import { useIsDark } from '../context/PreferencesContext';
+import { View, Text, StyleSheet, TextInput, FlatList, TouchableOpacity, Image, SafeAreaView} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import firestore from '@react-native-firebase/firestore';
 import { ActivityIndicator } from 'react-native';
@@ -75,8 +76,7 @@ const ExpertsList: React.FC = () => {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -198,7 +198,7 @@ const ExpertsList: React.FC = () => {
   if (loading) {
     return (
       <View style={[styles.safe, styles.loadingScreen]}>
-        <ActivityIndicator size="large" color={isDark ? '#002fbdff' : '#102C7E'} />
+        <ActivityIndicator size="large" color={isDark ? '#63B3ED' : '#102C7E'} />
       </View>
     );
   }
@@ -380,7 +380,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   },
   role: {
     fontSize: 14,
-    color: isDark ? '#002fbdff' : '#667EEA',
+    color: isDark ? '#63B3ED' : '#667EEA',
     fontWeight: '500',
     marginTop: 4,
     fontFamily: 'Outfit-Medium'

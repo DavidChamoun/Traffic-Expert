@@ -1,11 +1,11 @@
 // src/screens/SplashScreen.tsx
 import React, { useEffect, useRef } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   SafeAreaView,
   Animated,
   Image,
   StyleSheet,
-  useColorScheme,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { checkAndPrepareLocation, requestNotificationPermission } from '../utils/permissions';
@@ -14,8 +14,7 @@ const SplashScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 

@@ -1,5 +1,6 @@
 // src/screens/WeatherDetailPage.tsx
 import React, { useCallback, useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -9,11 +10,10 @@ import {
   TouchableOpacity,
   Linking,
   RefreshControl,
-  useColorScheme,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import WeatherHeroContainer from '../components/WeatherHeroContainer';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import ScreenHeader from '../components/ScreenHeader';
@@ -35,7 +35,7 @@ type WeatherRoute = RouteProp<RootStackParamList, 'WeatherDetail'>;
 
 const WeatherDetailPage: React.FC = () => {
   const route = useRoute<WeatherRoute>();
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -176,11 +176,9 @@ const WeatherDetailPage: React.FC = () => {
           )}
 
           {/* Current Weather Hero Card */}
-          <LinearGradient
-            colors={isDark ? ['#102C7E', '#3B2667'] : ['#102C7E', '#4C6EF5']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heroCard}
+          <WeatherHeroContainer
+            weatherCode={weather.current.weatherCode}
+            style={styles.heroCardWrap}
           >
             <View style={styles.heroTop}>
               <View>
@@ -226,7 +224,7 @@ const WeatherDetailPage: React.FC = () => {
                 <Text style={styles.metricLabel}>Precip. Prob.</Text>
               </View>
             </View>
-          </LinearGradient>
+          </WeatherHeroContainer>
 
           {/* Dynamic Driving Safety Recommendations */}
           <Text style={styles.sectionTitle}>Driving Safety Recommendations</Text>
@@ -360,15 +358,8 @@ const getStyles = (isDark: boolean) =>
       color: '#DD6B20',
       flex: 1,
     },
-    heroCard: {
-      borderRadius: 18,
-      padding: 20,
+    heroCardWrap: {
       marginBottom: 20,
-      shadowColor: '#102C7E',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.2,
-      shadowRadius: 10,
-      elevation: 6,
     },
     heroTop: {
       flexDirection: 'row',

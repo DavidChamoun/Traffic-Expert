@@ -1,12 +1,12 @@
 // src/screens/NewsDetailPage.tsx
 import React, { useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   SafeAreaView,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { RouteProp, useRoute } from '@react-navigation/native';
@@ -20,7 +20,7 @@ type NewsDetailRoute = RouteProp<RootStackParamList, 'NewsDetail'>;
 
 const NewsDetailPage: React.FC = () => {
   const route = useRoute<NewsDetailRoute>();
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const [article, setArticle] = useState<NewsArticle | null>(

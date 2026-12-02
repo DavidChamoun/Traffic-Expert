@@ -10,15 +10,16 @@ import {
   BackHandler,
   Dimensions,
   Platform,
-  useColorScheme
 } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
+import { useIsDark } from '../context/PreferencesContext';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { getExpertSession } from '../session/session';
 import MapPage from './MapPage.tsx';
 import ExpertsList from './ExpertsList.tsx';
 import RoadHubPage from './RoadHubPage.tsx';
 import ExpertProfile from './ExpertProfile.tsx';
+import SettingsPage from './SettingsPage.tsx';
 import firestore from '@react-native-firebase/firestore';
 import { requestBatteryUnrestricted } from '../utils/permissions.ts';
 import { isTrackingActive, startTracking } from '../utils/backgroundLocationService.ts';
@@ -43,8 +44,7 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [session, setSession] = useState<{ expertId: string } | null>(null);
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
   const isFocused = useIsFocused();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
@@ -114,7 +114,10 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
   }, []);
 
   const tabs = React.useMemo(
-    () => (session?.expertId ? [...TABS, { key: 'profile', label: 'Profile', icon: 'person-outline' }] : TABS),
+    () =>
+      session?.expertId
+        ? [...TABS, { key: 'profile', label: 'Profile', icon: 'person-outline' }]
+        : [...TABS, { key: 'settings', label: 'Settings', icon: 'settings' }],
     [session?.expertId]
   );
 
@@ -127,7 +130,7 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
       case 2:
         return 'Road Hub';
       case 3:
-        return 'Expert Profile';
+        return session?.expertId ? 'Expert Profile' : 'Settings';
       default:
         return 'Traffic Expert';
     }
@@ -135,17 +138,20 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={isDark ? '#0A0A0F' : '#fff'}
+      />
       <View style={styles.appBar}>
         {currentIndex !== 0 && (
           <TouchableOpacity onPress={() => setCurrentIndex(0)} style={styles.appBarIcon}>
-            <MaterialIcons name="arrow-back" size={moderateScale(22)} color="#2D3748" />
+            <MaterialIcons name="arrow-back" size={moderateScale(22)} color={isDark ? '#F7FAFC' : '#2D3748'} />
           </TouchableOpacity>
         )}
 
         {currentIndex === 0 && (
           <View style={styles.appBarIcon}>
-            <MaterialIcons name="arrow-back" size={moderateScale(22)} color="#2D3748" style={{ opacity: 0 }} />
+            <MaterialIcons name="arrow-back" size={moderateScale(22)} color={isDark ? '#F7FAFC' : '#2D3748'} style={{ opacity: 0 }} />
           </View>
         )}
 
@@ -166,9 +172,13 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
         <View style={[styles.pageContainer, currentIndex !== 2 && styles.hiddenPage]}>
           <RoadHubPage />
         </View>
-        {session?.expertId && (
+        {session?.expertId ? (
           <View style={[styles.pageContainer, currentIndex !== 3 && styles.hiddenPage]}>
             <ExpertProfile />
+          </View>
+        ) : (
+          <View style={[styles.pageContainer, currentIndex !== 3 && styles.hiddenPage]}>
+            <SettingsPage />
           </View>
         )}
       </View>
@@ -187,14 +197,18 @@ const DriverMain: React.FC<any> = ({ navigation }) => {
                 style={[
                   styles.iconWrap,
                   {
-                    backgroundColor: active ? 'rgba(16,44,126,0.1)' : 'rgba(0,0,0,0)',
+                    backgroundColor: active
+                      ? isDark
+                        ? 'rgba(99,179,237,0.14)'
+                        : 'rgba(16,44,126,0.1)'
+                      : 'rgba(0,0,0,0)',
                     borderRadius: active ? 8 : 0,
                   },
                 ]}
               >
-                <MaterialIcons name={t.icon as any} size={moderateScale(22)} color={active ? (isDark ? '#002fbdff' : '#102C7E') : '#A0AEC0'} />
+                <MaterialIcons name={t.icon as any} size={moderateScale(22)} color={active ? (isDark ? '#63B3ED' : '#102C7E') : '#A0AEC0'} />
               </View>
-              <Text style={[styles.tabLabel, { color: active ? (isDark ? '#002fbdff' : '#102C7E') : '#A0AEC0', fontFamily: active ? 'Outfit-Medium' : 'Outfit-Light' }]}>
+              <Text style={[styles.tabLabel, { color: active ? (isDark ? '#63B3ED' : '#102C7E') : '#A0AEC0', fontFamily: active ? 'Outfit-Medium' : 'Outfit-Light' }]}>
                 {t.label}
               </Text>
             </TouchableOpacity>

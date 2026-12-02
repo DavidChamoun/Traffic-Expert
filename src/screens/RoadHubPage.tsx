@@ -1,5 +1,6 @@
 // src/screens/RoadHubPage.tsx
 import React, { useCallback, useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -8,12 +9,11 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
-  useColorScheme,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
+import WeatherHeroContainer from '../components/WeatherHeroContainer';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { getExpertSession } from '../session/session';
@@ -35,7 +35,7 @@ type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
 const RoadHubPage: React.FC = () => {
   const navigation = useNavigation<NavProp>();
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -133,11 +133,9 @@ const RoadHubPage: React.FC = () => {
           })
         }
       >
-        <LinearGradient
-          colors={isDark ? ['#102C7E', '#2B1F52'] : ['#102C7E', '#3B5BDB']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.weatherCard}
+        <WeatherHeroContainer
+          weatherCode={weather?.current.weatherCode ?? 0}
+          style={styles.weatherCardWrap}
         >
           <View style={styles.weatherHeader}>
             <Text style={styles.weatherEyebrow}>Weather & Road Safety</Text>
@@ -192,7 +190,7 @@ const RoadHubPage: React.FC = () => {
               </Text>
             </>
           )}
-        </LinearGradient>
+        </WeatherHeroContainer>
       </TouchableOpacity>
 
       {/* 2. Latest News & Announcements */}
@@ -311,15 +309,8 @@ const getStyles = (isDark: boolean) =>
       padding: 16,
       paddingBottom: 28,
     },
-    weatherCard: {
-      borderRadius: 18,
-      padding: 18,
+    weatherCardWrap: {
       marginBottom: 22,
-      shadowColor: '#102C7E',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.2,
-      shadowRadius: 10,
-      elevation: 6,
     },
     weatherHeader: {
       flexDirection: 'row',

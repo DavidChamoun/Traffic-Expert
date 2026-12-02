@@ -1,5 +1,6 @@
 // src/screens/ForgotPasswordStep1.tsx
 import React, { useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
     View,
     Text,
@@ -13,7 +14,6 @@ import {
     ActivityIndicator,
     Dimensions,
     ToastAndroid,
-    useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import firestore from '@react-native-firebase/firestore';
@@ -41,8 +41,7 @@ const ForgotPasswordStep1: React.FC<ForgotPasswordStep1Props> = ({ route, naviga
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string>('');
 
-    const colorScheme = useColorScheme();
-    const isDark = colorScheme === 'dark';
+    const isDark = useIsDark();
 
     const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -372,13 +371,13 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
         fontFamily: 'Outfit-Regular' 
     },
     continueButton: {
-        backgroundColor: isDark ? '#002fbdff' : '#102C7E',
+        backgroundColor: isDark ? '#2B6CB0' : '#102C7E',
         height: responsiveVertical(56),
         borderRadius: responsiveSize(12),
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: responsiveVertical(24),
-        shadowColor: isDark ? '#002fbdff' : '#102C7E',
+        shadowColor: isDark ? '#63B3ED' : '#102C7E',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: isDark ? 0.25 : 0.15,
         shadowRadius: 8,
@@ -386,7 +385,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     },
     continueButtonDisabled: {
         opacity: 0.5,
-        backgroundColor: isDark ? '#002fbdff' : '#102C7E',
+        backgroundColor: isDark ? '#2B6CB0' : '#102C7E',
     },
     buttonContent: {
         flexDirection: 'row',

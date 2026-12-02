@@ -1,11 +1,11 @@
 // src/components/NewsCard.tsx
 import React from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { NewsArticle } from '../services/newsService';
@@ -27,7 +27,7 @@ export function formatNewsDate(ms: number): string {
 }
 
 const NewsCard: React.FC<NewsCardProps> = ({ article, onPress, compact = false }) => {
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const audienceLabel =

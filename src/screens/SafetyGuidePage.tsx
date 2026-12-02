@@ -1,11 +1,12 @@
 // src/screens/SafetyGuidePage.tsx
 import React from 'react';
-import { SafeAreaView, StyleSheet, useColorScheme } from 'react-native';
+import { useIsDark } from '../context/PreferencesContext';
+import { SafeAreaView, StyleSheet} from 'react-native';
 import ScreenHeader from '../components/ScreenHeader';
 import AdvicePage from './AdvicePage';
 
 const SafetyGuidePage: React.FC = () => {
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
 
   return (
     <SafeAreaView

@@ -1,5 +1,6 @@
 // src/components/ScreenHeader.tsx
 import React from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -7,7 +8,6 @@ import {
   StyleSheet,
   Platform,
   Dimensions,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -30,7 +30,7 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
   onBackPress,
 }) => {
   const navigation = useNavigation();
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   return (

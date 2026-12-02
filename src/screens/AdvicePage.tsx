@@ -1,6 +1,7 @@
 // src/screens/AdvicePage.tsx
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useColorScheme } from 'react-native';
+import { useIsDark } from '../context/PreferencesContext';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { makePhoneCall } from '../utils/phone';
 
@@ -21,8 +22,7 @@ const contacts = [
 
 const AdvicePage: React.FC = () => {
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -48,12 +48,12 @@ const AdvicePage: React.FC = () => {
         <View key={s.id} style={styles.stepCard}>
           <View style={styles.stepLeft}>
             <View style={styles.stepNum}>
-              <Text style={{ color: isDark ? '#002fbdff' : '#102C7E', fontWeight: '700', fontFamily: 'Outfit-SemiBold' }}>{s.id}</Text>
+              <Text style={{ color: isDark ? '#63B3ED' : '#102C7E', fontWeight: '700', fontFamily: 'Outfit-SemiBold' }}>{s.id}</Text>
             </View>
           </View>
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <MaterialIcons name={s.icon as any} size={16} color={isDark ? '#002fbdff' : '#102C7E'} />
+              <MaterialIcons name={s.icon as any} size={16} color={isDark ? '#63B3ED' : '#102C7E'} />
               <Text style={styles.stepTitle}>{s.title}</Text>
             </View>
             <Text style={styles.stepDesc}>{s.desc}</Text>

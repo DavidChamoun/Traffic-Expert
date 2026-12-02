@@ -1,5 +1,6 @@
 // src/screens/LoginScreen.tsx
 import React, { useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -12,7 +13,6 @@ import {
   Pressable,
   Linking,
   Dimensions,
-  useColorScheme,
   Platform,
   Image,
 } from 'react-native';
@@ -47,8 +47,7 @@ const responsiveVertical = (size: number) => {
 const LoginScreen: React.FC = ({ navigation }: any) => {
   const [modalVisible, setModalVisible] = useState(false);
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -217,7 +216,7 @@ const LoginScreen: React.FC = ({ navigation }: any) => {
                 activeOpacity={0.7}
               >
                 <View style={styles.optionIconWrap}>
-                  <MaterialIcons name="login" size={moderateScale(24)} color={isDark ? '#002fbdff' : '#102C7E'} />
+                  <MaterialIcons name="login" size={moderateScale(24)} color={isDark ? '#63B3ED' : '#102C7E'} />
                 </View>
                 <View style={styles.optionContent}>
                   <Text style={styles.optionTitle}>Existing Expert</Text>
@@ -237,7 +236,7 @@ const LoginScreen: React.FC = ({ navigation }: any) => {
                 activeOpacity={0.7}
               >
                 <View style={styles.optionIconWrap}>
-                  <MaterialIcons name="person-add" size={moderateScale(24)} color={isDark ? '#002fbdff' : '#102C7E'} />
+                  <MaterialIcons name="person-add" size={moderateScale(24)} color={isDark ? '#63B3ED' : '#102C7E'} />
                 </View>
                 <View style={styles.optionContent}>
                   <Text style={styles.optionTitle}>New Expert</Text>

@@ -1,5 +1,6 @@
 // src/screens/OTPAuthScreen.tsx
 import React, { useState, useRef, useEffect } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -12,9 +13,7 @@ import {
   Platform,
   ScrollView,
   Dimensions,
-  ToastAndroid,
-  useColorScheme
-} from 'react-native';
+  ToastAndroid} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import auth, { firebase, FirebaseAuthTypes } from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
@@ -58,8 +57,7 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
   const IS_TEST_MODE = ENV.IS_TEST_MODE;
   const TEST_OTP = ENV.TEST_OTP;
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -139,6 +137,23 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
     if (!/^\d*$/.test(value)) return; // Only allow numbers
 
     const newOtp = [...otp];
+
+    // Support pasting full 6-digit code
+    if (value.length > 1) {
+      const digits = value.slice(0, 6).split('');
+      for (let i = 0; i < 6; i++) {
+        newOtp[i] = digits[i] || '';
+      }
+      setOtp(newOtp);
+      setError('');
+      const lastIdx = Math.min(digits.length - 1, 5);
+      inputsRef.current[lastIdx]?.focus();
+      if (digits.length === 6) {
+        handleVerify(newOtp.join(''));
+      }
+      return;
+    }
+
     newOtp[index] = value;
     setOtp(newOtp);
     setError('');
@@ -151,6 +166,11 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
     // If deleting, focus previous input
     if (!value && index > 0) {
       inputsRef.current[index - 1]?.focus();
+    }
+
+    // Auto-submit when the 6th digit is entered and all 6 digits are filled
+    if (value && index === 5 && newOtp.every(d => d.length === 1)) {
+      handleVerify(newOtp.join(''));
     }
   };
 
@@ -185,8 +205,8 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
   //   }
   // };
 
-  const handleVerify = async () => {
-    const otpString = otp.join('');
+  const handleVerify = async (otpOverride?: string) => {
+    const otpString = otpOverride ?? otp.join('');
 
     if (otpString.length !== 6) {
       setError('Please enter 6 digits');
@@ -336,7 +356,7 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
               <MaterialIcons
                 name="verified-user"
                 size={responsiveSize(48)}
-                color={isDark ? '#002fbdff' : '#102C7E'}
+                color={isDark ? '#63B3ED' : '#102C7E'}
               />
             </View>
             <Text style={styles.title}>OTP Verification</Text>
@@ -398,7 +418,7 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
               styles.verifyButton,
               isLoading && styles.verifyButtonDisabled,
             ]}
-            onPress={handleVerify}
+            onPress={() => handleVerify()}
             disabled={isLoading}
             activeOpacity={0.8}
           >
@@ -436,7 +456,7 @@ const OTPAuthScreen: React.FC<OTPAuthScreenProps> = ({ route, navigation }) => {
             <MaterialIcons
               name="refresh"
               size={responsiveSize(18)}
-              color={isResendEnabled ? (isDark ? '#002fbdff' : '#102C7E') : '#A0AEC0'}
+              color={isResendEnabled ? (isDark ? '#63B3ED' : '#102C7E') : '#A0AEC0'}
             />
             <Text
               style={[
@@ -514,7 +534,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   phoneNumber: {
     fontSize: responsiveSize(18),
     fontWeight: '600',
-    color: isDark ? '#002fbdff' : '#102C7E',
+    color: isDark ? '#63B3ED' : '#102C7E',
     fontFamily: 'Outfit-Medium',
     textAlign: 'center',
   },
@@ -548,7 +568,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     backgroundColor: isDark ? '#1A1A24' : '#fff',
   },
   otpInputFilled: {
-    borderColor: isDark ? '#002fbdff' : '#102C7E',
+    borderColor: isDark ? '#63B3ED' : '#102C7E',
     backgroundColor: isDark ? 'rgba(139,92,246,0.05)' : 'rgba(16,44,126,0.02)',
   },
   otpInputError: {
@@ -573,7 +593,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   },
   timerHighlight: {
     // color: isDark ? '#8B5CF6' : '#102C7E',
-    color: isDark ? '#002fbdff' : '#102C7E',
+    color: isDark ? '#63B3ED' : '#102C7E',
     fontWeight: '600',
     fontFamily: 'Outfit-SemiBold'
   },
@@ -582,14 +602,14 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     fontWeight: '600',
   },
   verifyButton: {
-    backgroundColor: isDark ? '#002fbdff' : '#102C7E',
+    backgroundColor: isDark ? '#2B6CB0' : '#102C7E',
     height: responsiveVertical(56),
     borderRadius: responsiveSize(16),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: responsiveVertical(20),
-    shadowColor: isDark ? '#002fbdff' : '#102C7E',
+    shadowColor: isDark ? '#63B3ED' : '#102C7E',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -628,7 +648,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   resendButtonText: {
     fontSize: responsiveSize(16),
     fontWeight: '600',
-    color: isDark ? '#002fbdff' : '#102C7E',
+    color: isDark ? '#63B3ED' : '#102C7E',
     fontFamily: 'Outfit-Medium',
     marginLeft: responsiveSize(8),
   },
@@ -645,7 +665,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     fontFamily: 'Outfit-Regular'
   },
   footerLink: {
-    color: isDark ? '#002fbdff' : '#102C7E',
+    color: isDark ? '#63B3ED' : '#102C7E',
     fontFamily: 'Outfit-Medium',
     fontWeight: '600',
     textDecorationLine: 'underline',

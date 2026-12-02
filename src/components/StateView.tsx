@@ -1,12 +1,12 @@
 // src/components/StateView.tsx
 import React from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
@@ -27,7 +27,7 @@ const StateView: React.FC<StateViewProps> = ({
   onRetry,
   retryLabel = 'Try Again',
 }) => {
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   if (type === 'loading') {
@@ -101,7 +101,7 @@ const getStyles = (isDark: boolean) =>
       paddingHorizontal: 20,
       paddingVertical: 10,
       borderRadius: 10,
-      backgroundColor: isDark ? '#002fbdff' : '#102C7E',
+      backgroundColor: isDark ? '#2B6CB0' : '#102C7E',
     },
     retryText: {
       color: '#fff',

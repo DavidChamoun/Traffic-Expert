@@ -1,5 +1,6 @@
 // src/screens/NewsListPage.tsx
 import React, { useCallback, useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -7,7 +8,6 @@ import {
   StyleSheet,
   SafeAreaView,
   RefreshControl,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +23,7 @@ type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
 const NewsListPage: React.FC = () => {
   const navigation = useNavigation<NavProp>();
-  const isDark = useColorScheme() === 'dark';
+  const isDark = useIsDark();
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
   const [articles, setArticles] = useState<NewsArticle[]>([]);

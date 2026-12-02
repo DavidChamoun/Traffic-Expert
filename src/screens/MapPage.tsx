@@ -1,5 +1,6 @@
 // src/screens/MapPage.tsx
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -9,9 +10,7 @@ import {
   Pressable,
   ToastAndroid,
   ActivityIndicator,
-  Alert,
-  useColorScheme
-} from 'react-native';
+  Alert} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { makePhoneCall } from '../utils/phone';
@@ -61,8 +60,7 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const verifiedCacheRef = useRef<Map<string, { fullName: string; phoneNumber: string }>>(new Map());
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = useMemo(() => getStyles(isDark), [isDark]);
 
@@ -335,7 +333,7 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
     return (
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={isDark ? '#002fbdff' : '#102C7E'} />
+          <ActivityIndicator size="large" color={isDark ? '#63B3ED' : '#102C7E'} />
           <Text style={styles.loadingText}>Loading nearby experts...</Text>
         </View>
       </View>
@@ -486,7 +484,7 @@ const MapPage: React.FC<Props> = ({ onCenterPress }) => {
               <>
                 <View style={styles.dialogHeader}>
                   <View style={styles.avatar}>
-                    <MaterialIcons name="engineering" size={24} color={isDark ? '#002fbdff' : '#102C7E'} />
+                    <MaterialIcons name="engineering" size={24} color={isDark ? '#63B3ED' : '#102C7E'} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.dialogTitle}>{selectedExpert.fullName}</Text>
@@ -574,7 +572,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     marginTop: 24,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    backgroundColor: isDark ? '#002fbdff' : '#102C7E',
+    backgroundColor: isDark ? '#2B6CB0' : '#102C7E',
     borderRadius: 8,
   },
   retryBtnText: {
@@ -596,7 +594,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     elevation: isDark ? 0 : 4,
-    shadowColor: isDark ? '#002fbdff' : '#000',
+    shadowColor: isDark ? '#63B3ED' : '#000',
     shadowOpacity: isDark ? 0.15 : 0.1,
     shadowRadius: 4,
     borderWidth: isDark ? 1 : 0,

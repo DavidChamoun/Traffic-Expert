@@ -1,5 +1,6 @@
 // src/screens/ExpertLogin.tsx
 import React, { useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -11,7 +12,6 @@ import {
   Alert,
   ScrollView,
   ToastAndroid,
-  useColorScheme,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import firestore from '@react-native-firebase/firestore';
@@ -30,8 +30,7 @@ const ExpertLogin: React.FC<any> = ({ navigation }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [obscure, setObscure] = useState(true);
   const [error, setError] = useState<string>('');
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -271,7 +270,7 @@ const ExpertLogin: React.FC<any> = ({ navigation }) => {
           <View style={styles.registerRow}>
             <Text style={{ color: '#718096', fontFamily: 'Outfit-Regular' }}>Don't have an account? </Text>
             <TouchableOpacity onPress={() => navigation.replace('ExpertRegister')}>
-              <Text style={{ color: isDark ? '#002fbdff' : '#102C7E', fontWeight: '600', fontFamily: 'Outfit-Medium' }}>Register Now</Text>
+              <Text style={{ color: isDark ? '#63B3ED' : '#102C7E', fontWeight: '600', fontFamily: 'Outfit-Medium' }}>Register Now</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -367,11 +366,11 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   signInBtn: { 
     height: 56, 
     borderRadius: 16, 
-    backgroundColor: isDark ? '#002fbdff' : '#102C7E', 
+    backgroundColor: isDark ? '#2B6CB0' : '#102C7E', 
     alignItems: 'center', 
     justifyContent: 'center', 
     elevation: isDark ? 0 : 6,
-    shadowColor: isDark ? '#002fbdff' : '#102C7E',
+    shadowColor: isDark ? '#63B3ED' : '#102C7E',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: isDark ? 0.25 : 0.15,
     shadowRadius: 8,
@@ -385,7 +384,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
 
   forgot: { 
     textAlign: 'center', 
-    color: isDark ? '#002fbdff' : '#102C7E', 
+    color: isDark ? '#63B3ED' : '#102C7E', 
     fontWeight: '500', 
     fontFamily: 'Outfit-Medium' 
   },

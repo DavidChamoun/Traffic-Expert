@@ -1,5 +1,6 @@
 // src/screens/ExpertRegister.tsx
 import React, { useEffect, useState } from 'react';
+import { useIsDark } from '../context/PreferencesContext';
 import {
   View,
   Text,
@@ -10,9 +11,7 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  ToastAndroid,
-  useColorScheme
-} from 'react-native';
+  ToastAndroid} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { getExpertSession } from '../session/session';
@@ -35,8 +34,7 @@ const ExpertRegister: React.FC<any> = ({ navigation }) => {
   const [info, setInfo] = useState<boolean>(false);
   const [infoText, setInfoText] = useState<String>('Checking location permissions...');
 
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const isDark = useIsDark();
 
   const styles = React.useMemo(() => getStyles(isDark), [isDark]);
 
@@ -277,7 +275,7 @@ const ExpertRegister: React.FC<any> = ({ navigation }) => {
           <Text style={styles.infoText}>
             {info && (
               <>
-                <MaterialCommunityIcons name="map-marker-alert" color={isDark ? '#002fbdff' : '#102C7E'} size={14} />
+                <MaterialCommunityIcons name="map-marker-alert" color={isDark ? '#63B3ED' : '#102C7E'} size={14} />
                 {infoText}
               </>
             )}
@@ -366,7 +364,7 @@ const ExpertRegister: React.FC<any> = ({ navigation }) => {
         <View style={styles.registerRow}>
           <Text style={{ color: '#718096', fontFamily: 'Outfit-Regular' }}>Already have an account? </Text>
           <TouchableOpacity onPress={() => navigation.replace('ExpertLogin')}>
-            <Text style={{ color: isDark ? '#002fbdff' : '#102C7E', fontWeight: '600', fontFamily: 'Outfit-Medium' }}>Sign In</Text>
+            <Text style={{ color: isDark ? '#63B3ED' : '#102C7E', fontWeight: '600', fontFamily: 'Outfit-Medium' }}>Sign In</Text>
           </TouchableOpacity>
         </View>
 
@@ -478,7 +476,7 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     flex: 1 
   },
   infoText: { 
-    color: isDark ? '#002fbdff' : '#102C7E', 
+    color: isDark ? '#63B3ED' : '#102C7E', 
     fontSize: 14, 
     gap: 5, 
     fontFamily: 'Outfit-Medium' 
@@ -487,11 +485,11 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
   registerBtn: { 
     height: 56, 
     borderRadius: 16, 
-    backgroundColor: isDark ? '#002fbdff' : '#102C7E', 
+    backgroundColor: isDark ? '#2B6CB0' : '#102C7E', 
     alignItems: 'center', 
     justifyContent: 'center', 
     elevation: isDark ? 0 : 6,
-    shadowColor: isDark ? '#002fbdff' : '#102C7E',
+    shadowColor: isDark ? '#63B3ED' : '#102C7E',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: isDark ? 0.25 : 0.15,
     shadowRadius: 8,
