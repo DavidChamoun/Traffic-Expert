@@ -131,21 +131,7 @@ const WeatherDetailPage: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScreenHeader
-        title="Weather & Road Safety"
-        rightElement={
-          <TouchableOpacity
-            onPress={handleRefresh}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <MaterialIcons
-              name="refresh"
-              size={22}
-              color={isDark ? '#F7FAFC' : '#2D3748'}
-            />
-          </TouchableOpacity>
-        }
-      />
+      <ScreenHeader title="Weather & Road Safety" />
 
       {loading ? (
         <StateView type="loading" message="Fetching local weather conditions..." />

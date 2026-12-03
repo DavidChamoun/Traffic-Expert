@@ -265,6 +265,12 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
         );
       }
 
+      // Raindrops are tilted 14deg clockwise (/), so match horizontal travel to -deltaY * tan(14deg) (~ -62px).
+      const rainTranslateX = shifted.interpolate({
+        inputRange: [0, 1],
+        outputRange: [31, -31],
+      });
+
       return (
         <Animated.View
           key={`${isForeground ? 'fg' : 'bg'}-${idx}`}
@@ -274,7 +280,11 @@ const WeatherHeroContainer: React.FC<WeatherHeroContainerProps> = ({
               left: p.left as any,
               height: (isForeground ? 24 : 16) * p.size,
               opacity: isForeground ? 0.62 : 0.3,
-              transform: [{ translateY }, { rotate: '14deg' }],
+              transform: [
+                { translateX: rainTranslateX },
+                { translateY },
+                { rotate: '14deg' },
+              ],
             },
           ]}
         />

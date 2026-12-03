@@ -19,10 +19,11 @@ interface Expert {
 interface ExpertCardProps {
   item: Expert;
   styles: ReturnType<typeof getStyles>;
+  isDark: boolean;
   onCall: (phone: string) => void;
 }
 
-const ExpertCard = React.memo(({ item, styles, onCall }: ExpertCardProps) => (
+const ExpertCard = React.memo(({ item, styles, isDark, onCall }: ExpertCardProps) => (
   <View style={styles.card}>
     <View style={styles.cardTop}>
       <View style={styles.left}>
@@ -63,8 +64,19 @@ const ExpertCard = React.memo(({ item, styles, onCall }: ExpertCardProps) => (
         onPress={() => onCall(item.phoneNumber)}
         activeOpacity={0.85}
       >
-        <MaterialIcons name="phone" size={16} color="#fff" />
-        <Text style={styles.callBtnText}> Call</Text>
+        <MaterialIcons
+          name="phone"
+          size={16}
+          color={!item.isAvailable && isDark ? '#94A3B8' : '#fff'}
+        />
+        <Text
+          style={[
+            styles.callBtnText,
+            !item.isAvailable && isDark && styles.callBtnTextDisabled,
+          ]}
+        >
+          {' '}Call
+        </Text>
       </TouchableOpacity>
     </View>
   </View>
@@ -190,9 +202,9 @@ const ExpertsList: React.FC = () => {
 
   const renderInspector = React.useCallback(
     ({ item }: { item: Expert }) => (
-      <ExpertCard item={item} styles={styles} onCall={handleCall} />
+      <ExpertCard item={item} styles={styles} isDark={isDark} onCall={handleCall} />
     ),
-    [styles, handleCall]
+    [styles, isDark, handleCall]
   );
 
   if (loading) {
@@ -429,15 +441,20 @@ const getStyles = (isDark: boolean) => StyleSheet.create({
     alignItems: 'center'
   },
   callEnabled: {
-    backgroundColor: isDark ? '#68D391' : '#48BB78'
+    backgroundColor: isDark ? '#2F855A' : '#48BB78',
+    borderWidth: isDark ? 1 : 0,
+    borderColor: isDark ? 'rgba(104, 211, 145, 0.35)' : 'transparent',
   },
   callDisabled: {
-    backgroundColor: isDark ? '#4A5568' : '#d6d6d6ff'
+    backgroundColor: isDark ? '#2D3748' : '#d6d6d6ff',
   },
   callBtnText: {
     color: '#fff',
     fontWeight: '600',
     fontFamily: 'Outfit-Medium',
     fontSize: 14,
+  },
+  callBtnTextDisabled: {
+    color: '#94A3B8',
   },
 });
